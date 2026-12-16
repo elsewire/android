@@ -756,7 +756,7 @@ index 969ef6d3..2eebf219 100644
 -                fs.title = "Telegram";
 +                fs.title = "Elsewire";
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java
-index c973e296..ee7c9b41 100644
+index c973e296..456f3bfd 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java
 @@ -0,0 +1 @@
@@ -766,26 +766,43 @@ index c973e296..ee7c9b41 100644
 -import android.annotation.TargetApi;
 -import android.app.Activity;
 -import android.app.Dialog;
-@@ -22 +18,0 @@ import android.content.SharedPreferences;
+@@ -21,2 +17,0 @@ import android.content.Intent;
+-import android.content.SharedPreferences;
 -import android.content.pm.PackageManager;
-@@ -26 +21,0 @@ import android.net.Uri;
+@@ -26 +20,0 @@ import android.net.Uri;
 -import android.os.Build;
-@@ -28,2 +22,0 @@ import android.os.Bundle;
+@@ -28,2 +21,0 @@ import android.os.Bundle;
 -import android.os.SystemClock;
 -import android.provider.Settings;
-@@ -54 +46,0 @@ import org.telegram.messenger.AndroidUtilities;
+@@ -54,2 +45,0 @@ import org.telegram.messenger.AndroidUtilities;
 -import org.telegram.messenger.ApplicationLoader;
-@@ -155,2 +146,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-import org.telegram.messenger.BuildVars;
+@@ -155,2 +144,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -    private AlertDialog permissionDialog;
 -    private boolean askAboutContacts = true;
-@@ -166,2 +155,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -166,2 +153,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -    private boolean checkPermission = true;
 -    private long permissionRequestTime;
-@@ -191 +178,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -191 +176,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -        checkPermission = UserConfig.getInstance(currentAccount).syncContacts;
-@@ -217 +203,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -217 +201,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -        getContactsController().checkInviteText();
-@@ -1075,27 +1060,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -573,2 +557 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-                            Bundle args = new Bundle();
+-                            presentFragment(new GroupCreateActivity(args), false);
++                            presentFragment(new ElsewireRoomsActivity(currentAccount, "group"));
+@@ -580,9 +563 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-                            SharedPreferences preferences = MessagesController.getGlobalMainSettings();
+-                            if (!BuildVars.DEBUG_VERSION && preferences.getBoolean("channel_intro", false)) {
+-                                Bundle args = new Bundle();
+-                                args.putInt("step", 0);
+-                                presentFragment(new ChannelCreateActivity(args));
+-                            } else {
+-                                presentFragment(new ActionIntroActivity(ActionIntroActivity.ACTION_TYPE_CHANNEL_CREATE));
+-                                preferences.edit().putBoolean("channel_intro", true).commit();
+-                            }
++                            presentFragment(new ElsewireRoomsActivity(currentAccount, "channel"));
+@@ -1075,27 +1049,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -    @Override
 -    public void onBecomeFullyVisible() {
 -        super.onBecomeFullyVisible();
@@ -813,7 +830,7 @@ index c973e296..ee7c9b41 100644
 -        }
 -    }
 -
-@@ -1106,72 +1064,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -1106,72 +1053,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -    @Override
 -    protected void onDialogDismiss(Dialog dialog) {
 -        super.onDialogDismiss(dialog);
@@ -887,7 +904,7 @@ index c973e296..ee7c9b41 100644
 -    }
 -
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index c986ae7d..3356627e 100644
+index c986ae7d..0db4a808 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -0,0 +1 @@
@@ -1159,6 +1176,13 @@ index c986ae7d..3356627e 100644
 @@ -11103 +10862 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 -        if (askingForPermissions || !getMessagesController().dialogFiltersLoaded || !getMessagesController().showFiltersTooltip || filterTabsView == null || !getMessagesController().getDialogFilters().isEmpty() || isPaused || !getUserConfig().filtersLoaded || inPreviewMode) {
 +        if (!getMessagesController().dialogFiltersLoaded || !getMessagesController().showFiltersTooltip || filterTabsView == null || !getMessagesController().getDialogFilters().isEmpty() || isPaused || !getUserConfig().filtersLoaded || inPreviewMode) {
+@@ -13645,4 +13404,2 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-        io.add(R.drawable.outline_groups_24, getString(R.string.NewGroup), () -> {
+-            Bundle args = new Bundle();
+-            presentFragment(new GroupCreateActivity(args));
+-        });
++        io.add(R.drawable.outline_groups_24, getString(R.string.ElsewireRooms),
++                () -> presentFragment(new ElsewireRoomsActivity(currentAccount, null)));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
 index 9f8f0977..e48fe5aa 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
@@ -1451,10 +1475,10 @@ index 7325c01c..4d228e1e 100644
 +            android:pathData="M 804 31 L 860 31 L 850.76 52 L 819.76 52 L 812.72 68 L 837.72 68 L 829.36 87 L 804.36 87 L 795.12 108 L 826.12 108 L 816 131 L 760 131 Z" />
 +    </group>
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index da8c1b75..1e361329 100644
+index da8c1b75..68a58e38 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
-@@ -12177,0 +12178,92 @@
+@@ -12177,0 +12178,109 @@
 +
 +    <!-- Elsewire email authentication, added 2026-12-16. -->
 +    <string name="ElsewireCheckEmail">Check your email</string>
@@ -1547,6 +1571,23 @@ index da8c1b75..1e361329 100644
 +    <string name="ElsewireRevoked">Device revoked</string>
 +    <string name="ElsewireTotpOn">Authenticator enabled</string>
 +    <string name="ElsewirePasskeyAdded">Passkey added</string>
++    <string name="ElsewireRooms">Groups and Channels</string>
++    <string name="ElsewireRoomName">Name</string>
++    <string name="ElsewireGroup">Group</string>
++    <string name="ElsewireChannel">Channel</string>
++    <string name="ElsewireOwner">Owner</string>
++    <string name="ElsewireMember">Member</string>
++    <string name="ElsewireMembers">Members</string>
++    <string name="ElsewireDemote">Demote</string>
++    <string name="ElsewireRemove">Remove</string>
++    <string name="ElsewireEmptyRooms">No groups or channels yet.</string>
++    <string name="ElsewireRoomPrivacy">The server operator and new members can read recent messages. Removing a member cannot erase copies they already have.</string>
++    <string name="ElsewireReadOnly">Only the owner and admins can post here.</string>
++    <string name="ElsewireRoomGone">The group, channel or message is no longer available.</string>
++    <string name="ElsewireRoomLimit">The membership limit has been reached.</string>
++    <string name="ElsewireMissingUser">Username not found.</string>
++    <string name="ElsewireAlreadyMember">This account is already a member.</string>
++    <string name="ElsewireForbidden">You do not have permission for this action.</string>
 diff --git a/TMessagesProj_AppStandalone/build.gradle b/TMessagesProj_AppStandalone/build.gradle
 index 1d54701d..88d3ce80 100644
 --- a/TMessagesProj_AppStandalone/build.gradle
