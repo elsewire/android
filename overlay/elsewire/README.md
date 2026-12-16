@@ -1,6 +1,6 @@
 # Elsewire Android integration
 
-Elsewire 0.3.0 adapts [Telegram Android](https://github.com/TelegramMessenger/Telegram-Android/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7) for a single self-hosted instance. It uses a separate application ID, Elsewire artwork and instance-specific sign-in. The Android adapter maps profiles, direct messages and document transfers to [libelsewire](https://github.com/elsewire/libelsewire). Use synthetic accounts and test files on a private server.
+Elsewire 0.4.0 adapts [Telegram Android](https://github.com/TelegramMessenger/Telegram-Android/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7) for a single self-hosted instance. It uses a separate application ID, Elsewire artwork and instance-specific sign-in. The Android adapter maps profiles, direct messages, document transfers, groups and channels to [libelsewire](https://github.com/elsewire/libelsewire). Use synthetic accounts and test files on a private server.
 
 ## Build the standalone app
 
@@ -24,11 +24,19 @@ To register without email, select **Key file or passkey → Create with key file
 
 On a second device, select the same server origin and **Key file or passkey → Open key file**. Enter the passphrase and choose the encrypted file. The Rust client unlocks it locally. A separate Android Keystore key proves possession of each bound device. Erasing app data or losing that key requires a new sign-in and a new trust period.
 
-In **Account security**, sign in again within five minutes before adding an authenticator or passkey, or revoking a device. Scan the temporary QR code or enter its setup value, then submit a fresh six-digit code. Once enabled, the authenticator applies to every primary sign-in, including passkeys. After a rejected or expired sign-in code, start sign-in again. Passkeys require Android 9 or later, a compatible Credential Manager provider, an HTTPS server configured for its exact host and Android signing origin, and Digital Asset Links for the installed package and signing certificate. See the [server configuration](https://github.com/elsewire/standalone/tree/v0.3.0#passkeys). The loopback lab cannot exercise passkeys. Real provider compatibility is unverified.
+In **Account security**, sign in again within five minutes before adding an authenticator or passkey, or revoking a device. Scan the temporary QR code or enter its setup value, then submit a fresh six-digit code. Once enabled, the authenticator applies to every primary sign-in, including passkeys. After a rejected or expired sign-in code, start sign-in again. Passkeys require Android 9 or later, a compatible Credential Manager provider, an HTTPS server configured for its exact host and Android signing origin, and Digital Asset Links for the installed package and signing certificate. See the [server configuration](https://github.com/elsewire/standalone/tree/v0.4.0#passkeys). The loopback lab cannot exercise passkeys. Real provider compatibility is unverified.
 
 Device trust starts at binding and takes 72 hours. A trusted device can request a credential reset if its session has more than 24 hours left. You can replace a password or account key, remove the authenticator or clear all passkeys. Finish in the same session after 24 hours and before the earlier of session expiry and 48 hours from the request. Another trusted device can cancel while the request is pending. Completing a reset signs out all devices and removes all device trust. There are no recovery codes or support overrides. Keep the initiating session open until the reset completes.
 
 The app checks for security events separately from messages on foreground entry and about every 30 seconds while active. Open **Account security** to refresh the server clock, eligibility, pending reset and recent activity. Offline and closed apps cannot display immediate notices.
+
+## Groups and channels
+
+In Chats, open **More options → Groups and Channels** to find private rooms on your instance. Use **New Group** or **New Channel** to create one. The same shortcuts are available under **New Message**. As the owner, select **Members → Add Member**, search by username and confirm the account ID. The account joins immediately without an invitation prompt. Owners can add someone again after they leave or are removed. New members can read the latest 64 visible posts. Membership is limited to 64 accounts per room and 64 rooms per account.
+
+All group members can post. In channels, only owners and admins can post. Everyone can delete their own posts. Admins can also remove ordinary members and delete their posts. The owner can promote members, demote admins, remove anyone else and delete any post. Members and admins can open **Members** and confirm **Leave Group** or **Leave Channel**. The owner cannot leave. The operator can read messages. Removing an account blocks further access on every device but cannot erase existing copies.
+
+The open room refreshes on resume and every three seconds after activity. Ten unchanged replies increase the interval to six seconds and twenty increase it to twelve seconds. Failed reads back off with jitter and respect the server retry delay. Room history is kept in memory. If the connection drops during creation or posting, submit the unchanged text again on the same screen to reuse the request ID. Leaving that screen or restarting the app discards the retry ID. Check recent activity before resubmitting in that case.
 
 ## Document transfers
 
@@ -42,11 +50,11 @@ Use nonempty files of up to 2,000,000,000 bytes. The server can set a lower limi
 
 Upgrade every client before sending files. A 0.1.0 client rejects empty message text, which can block catch-up. The Rust client upgrades older snapshots when it next writes a full snapshot. This change is one-way.
 
-A separate serial worker per account persists encrypted state before it submits a message. The active client polls every three seconds after activity. After ten and twenty quiet responses the interval increases to six and twelve seconds. Foreground entry and successful sends resume fast polling. Receipt processing and multi-page catch-up continue immediately. Network failures back off exponentially with jitter and respect the server retry delay. Server acceptance and delivery are separate events. Delivery does not generate a Telegram read receipt.
+A separate serial worker per account persists encrypted state before it submits a direct message. The active client polls every three seconds after activity. After ten and twenty quiet responses the interval increases to six and twelve seconds. Foreground entry and successful sends resume fast polling. Receipt processing and multi-page catch-up continue immediately. Network failures back off exponentially with jitter and respect the server retry delay. Server acceptance and delivery are separate events. Delivery does not generate a Telegram read receipt.
 
 The Java RPC adapter handles the supported operations locally and delegates networking to Rust. Unimplemented operations return an error. Telegram's MTProto initialization and push registration are disabled. The original interface still contains controls for features outside the first release. No claim is made about the behavior of every bundled third-party SDK. Keep tests restricted to synthetic accounts.
 
-The native client can represent 64-bit server IDs. This adaptation currently refuses message identifiers above the positive signed 32-bit range used by the stock message database. A separate local identifier mapping is required before crossing that limit.
+The native client can represent 64-bit server IDs. This adaptation currently refuses direct message identifiers above the positive signed 32-bit range used by the stock message database. A separate local identifier mapping is required before crossing that limit.
 
 ## Review
 

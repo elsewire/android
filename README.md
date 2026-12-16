@@ -2,9 +2,9 @@
 
 # Elsewire for Android
 
-**0.3.0 · Authentication and recovery**
+**0.4.0 · Groups and channels**
 
-Choose a server, sign up by email or with an encrypted key file and exchange direct messages and files. Built by **Zero HQ** for self-hosted instances. This source preview includes no public APK or hosted server.
+Choose a server, sign up by email or with an encrypted key file and exchange direct messages and files or start a private group. Built by **Zero HQ** for self-hosted instances. This source preview includes no public APK or hosted server.
 
 [Run a server](https://github.com/elsewire/standalone) · [Rust client](https://github.com/elsewire/libelsewire) · [Wire format](https://github.com/elsewire/protocol) · [Report a vulnerability](https://github.com/elsewire/android/security/advisories/new)
 
@@ -17,11 +17,19 @@ Use two disposable Android 15 emulators with the build below and an isolated [St
 3. Bring the recipient app to the foreground. Tap the attachment and choose where to save it. A delivery confirmation means the message reached a recipient session. The file downloads only on request.
 4. To check synchronization, sign in to either account on another emulator. Open the conversation and save the same file. Each session catches up independently.
 
+## Groups and channels
+
+In Chats, open **More options → Groups and Channels**. Choose **New Group** for a discussion or **New Channel** for announcements from the owner and admins. Both support text only.
+
+Open **Members → Add Member**, search by username and confirm the account ID. The account joins immediately and can read up to 64 recent posts. Members and admins can leave from **Members**. The owner stays and can add former members again without approval.
+
+Room history refreshes while you view it. If a post fails offline, retry the same text on the same screen. After reopening the room, check for the post before sending again. See [moderation and retry behavior](overlay/elsewire/README.md#groups-and-channels).
+
 ## Protect your account
 
 For signup without email, choose **Key file or passkey → Create with key file**. Back up the encrypted file separately from its passphrase. Choose **Open key file** on a second device at the same server address. The file unlocks locally. It cannot restore a lost authenticator by itself.
 
-After a [server upgrade from 0.2.0](https://github.com/elsewire/standalone/tree/v0.3.0#upgrade-from-020), existing sessions can still chat. Open **Settings → Privacy & Security → Account security → Sign in again** to bind an email session to the device. Here you can add an authenticator, review recent activity and revoke devices. Passkeys require a [configured HTTPS server](https://github.com/elsewire/standalone/tree/v0.3.0#passkeys) and a compatible Android provider.
+After a [server upgrade from 0.2.0](https://github.com/elsewire/standalone/tree/v0.3.0#upgrade-from-020), existing sessions can still chat. Open **Settings → Privacy & Security → Account security → Sign in again** to bind an email session to the device. Here you can add an authenticator, review recent activity and revoke devices. Passkeys require a [configured HTTPS server](https://github.com/elsewire/standalone/tree/v0.4.0#passkeys) and a compatible Android provider.
 
 **Prepare a second device before losing access.** Trust takes 72 hours after binding. A reset takes another 24 hours and requires the initiating session to stay valid. See the [recovery instructions](overlay/elsewire/README.md#sign-in-and-recovery) for deadlines and cancellation.
 
@@ -34,9 +42,9 @@ Use Linux x86_64 with JDK 17, Gradle 9.9.2, Rust 1.100.1, a host C/C++ toolchain
 Start in an empty directory. The preparation script creates a sibling checkout named `client-android` and refuses to replace it.
 
 ```sh
-git clone --branch v0.3.0 https://github.com/elsewire/protocol.git
-git clone --branch v0.3.0 https://github.com/elsewire/libelsewire.git
-git clone --branch v0.3.0 https://github.com/elsewire/android.git
+git clone --branch v0.4.0 https://github.com/elsewire/protocol.git
+git clone --branch v0.4.0 https://github.com/elsewire/libelsewire.git
+git clone --branch v0.4.0 https://github.com/elsewire/android.git
 ./android/prepare.sh
 cd client-android
 rustup target add aarch64-linux-android x86_64-linux-android
