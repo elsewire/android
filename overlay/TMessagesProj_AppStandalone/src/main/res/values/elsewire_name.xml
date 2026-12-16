@@ -81,7 +81,7 @@
     <string name="TelegramFaq">Upstream FAQ</string>
     <string name="TelegramFeatures">Upstream features</string>
     <string name="NotificationsServiceConnectionInfo">Keep a low impact background connection to Elsewire for reliable notifications.</string>
-    <string name="PhoneNumberHelp">Elsewire uses an email address for sign-in.</string>
+    <string name="PhoneNumberHelp">Sign in with email, a key file or a passkey.</string>
     <string name="ChangePhoneNumberOccupied">The number %1$s is already connected to an Elsewire account. Please delete that account before migrating to the new number.</string>
     <string name="SecretWebPageInfo">Secret chats are unavailable in this build.</string>
     <string name="TelegramVersion">Elsewire for Android %1$s\nBy Zero HQ</string>

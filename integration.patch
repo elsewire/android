@@ -1186,7 +1186,7 @@ index 9f8f0977..e48fe5aa 100644
 -                paint.setColor(ThemeColors.TELEGRAM_COLOR); // It's logo color, it should not be colored by the theme
 +                paint.setColor(0xFFDEFF00);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 52638cf0..0f347418 100644
+index 52638cf0..5970734c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 @@ -0,0 +1 @@
@@ -1209,6 +1209,12 @@ index 52638cf0..0f347418 100644
 @@ -1123 +1111 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 -            return new LoginActivity();
 +            return new ElsewireEmailActivity();
+@@ -2657 +2645 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+-                                        } else if (url.contains("devices")) {
++                                        } else if (url.contains("devices") || url.contains("privacy/2sv")) {
+@@ -3208 +3196 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+-                    fragment = new SessionsActivity(0);
++                    fragment = ElsewireEmailActivity.security();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
 index 49bf8215..6d37a7a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
@@ -1263,15 +1269,100 @@ index feb76488..4bd4fa94 100644
 @@ -959 +960 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
 -                    intent.putExtra("sms_body", LocaleController.formatString(R.string.InviteText2, "https://telegram.org/dl"));
 +                    intent.putExtra("sms_body", ContactsController.getInstance(currentAccount).getInviteText(1));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PrivacySettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/PrivacySettingsActivity.java
+index 5fc9f58d..15006416 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PrivacySettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PrivacySettingsActivity.java
+@@ -203,2 +203 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
+-        loadPasswordSettings();
+-        loadPasskeys();
++
+@@ -337,2 +336 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
+-                devicesActivityPreload.resetFragment();
+-                presentFragment(devicesActivityPreload);
++                presentFragment(ElsewireEmailActivity.security());
+@@ -481,27 +479,2 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
+-            } else if (position == passwordRow) {
+-                if (currentPassword == null) {
+-                    return;
+-                }
+-                if (!TwoStepVerificationActivity.canHandleCurrentPassword(currentPassword, false)) {
+-                    AlertsCreator.showUpdateAppAlert(getParentActivity(), getString("UpdateAppAlert", R.string.UpdateAppAlert), true);
+-                }
+-                if (currentPassword.has_password) {
+-                    TwoStepVerificationActivity fragment = new TwoStepVerificationActivity();
+-                    fragment.setPassword(currentPassword);
+-                    presentFragment(fragment);
+-                } else {
+-                    int type;
+-                    if (TextUtils.isEmpty(currentPassword.email_unconfirmed_pattern)) {
+-                        type = TwoStepVerificationSetupActivity.TYPE_INTRO;
+-                    } else {
+-                        type = TwoStepVerificationSetupActivity.TYPE_EMAIL_CONFIRM;
+-                    }
+-                    presentFragment(new TwoStepVerificationSetupActivity(type, currentPassword));
+-                }
+-            } else if (position == passkeysRow) {
+-                if (Build.VERSION.SDK_INT < 28 || !BuildVars.SUPPORTS_PASSKEYS) return;
+-                if (currentPasskeys != null && currentPasskeys.size() > 0) {
+-                    presentFragment(new PasskeysActivity(currentPasskeys));
+-                } else {
+-                    PasskeysActivity.showLearnSheet(context, currentAccount, resourceProvider, true);
+-                }
++            } else if (position == passwordRow || position == passkeysRow) {
++                presentFragment(ElsewireEmailActivity.security());
+@@ -1324,12 +1297 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
+-                        String count = "";
+-                        if (devicesActivityPreload.getSessionsCount() == 0) {
+-                            if (getMessagesController().lastKnownSessionsCount == 0) {
+-                                showLoading = true;
+-                            } else {
+-                                count = String.format(LocaleController.getInstance().getCurrentLocale(), "%d", getMessagesController().lastKnownSessionsCount);
+-                            }
+-                        } else {
+-                            count = String.format(LocaleController.getInstance().getCurrentLocale(), "%d", devicesActivityPreload.getSessionsCount());
+-                        }
+-                        getMessagesController().lastKnownSessionsCount = devicesActivityPreload.getSessionsCount();
+-                        textCell2.setTextAndValueAndIcon(getString(R.string.SessionsTitle), count, true, R.drawable.msg2_devices, false);
++                        textCell2.setTextAndValueAndIcon(getString(R.string.SessionsTitle), "", true, R.drawable.msg2_devices, false);
+@@ -1356,11 +1318 @@ public class PrivacySettingsActivity extends BaseFragment implements Notificatio
+-                        value = "";
+-                        int icon = R.drawable.menu_2sv;
+-                        if (currentPassword == null) {
+-                            showLoading = true;
+-                        } else if (currentPassword.has_password) {
+-                            icon = R.drawable.menu_2sv_on;
+-                            value = getString(R.string.PasswordOn);
+-                        } else {
+-                            value = getString(R.string.PasswordOff);
+-                        }
+-                        textCell2.setTextAndValueAndIcon(getString(R.string.TwoStepVerification), value, true, icon, true);
++                        textCell2.setTextAndValueAndIcon(getString(R.string.ElsewireSecurity), "", true, R.drawable.menu_2sv, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 9c844fe9..d65ecb4d 100644
+index 9c844fe9..d57e8497 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -0,0 +1 @@
 +// Modified for Elsewire on 2026-12-16.
+@@ -4991 +4992 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-                presentFragment(new SessionsActivity(0));
++                presentFragment(ElsewireEmailActivity.security());
 @@ -15453 +15454 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 -                            f.presentFragment(new LoginActivity(freeAccount));
 +                            f.presentFragment(new ElsewireEmailActivity(freeAccount));
+@@ -15479 +15480 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-                    new SearchResult(109, getString(R.string.TwoStepVerification), getString(R.string.PrivacySettings), R.drawable.msg2_secret, () -> f.presentFragment(new TwoStepVerificationActivity())).withLink("tg://settings/privacy/2sv"),
++                    new SearchResult(109, getString(R.string.ElsewireSecurity), getString(R.string.PrivacySettings), R.drawable.msg2_secret, () -> f.presentFragment(ElsewireEmailActivity.security())).withLink("tg://settings/privacy/2sv"),
+@@ -15488 +15489 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-                    new SearchResult(110, getString(R.string.SessionsTitle), R.drawable.msg2_secret, () -> f.presentFragment(new SessionsActivity(0))).withLink("tg://settings/devices"),
++                    new SearchResult(110, getString(R.string.SessionsTitle), R.drawable.msg2_secret, () -> f.presentFragment(ElsewireEmailActivity.security())).withLink("tg://settings/devices"),
+@@ -15513,3 +15514,3 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-                    new SearchResult(120, getString(R.string.Devices), R.drawable.msg2_devices, () -> f.presentFragment(new SessionsActivity(0))).withLink("tg://settings/devices"),
+-                    new SearchResult(121, getString(R.string.TerminateAllSessions), "terminateAllSessionsRow", getString(R.string.Devices), R.drawable.msg2_devices, () -> f.presentFragment(new SessionsActivity(0))).withLink("tg://settings/devices/terminate-sessions"),
+-                    new SearchResult(122, getString(R.string.LinkDesktopDevice), getString(R.string.Devices), R.drawable.msg2_devices, () -> f.presentFragment(new SessionsActivity(0).setHighlightLinkDesktopDevice())).withLink("tg://settings/devices/link-desktop"),
++                    new SearchResult(120, getString(R.string.Devices), R.drawable.msg2_devices, () -> f.presentFragment(ElsewireEmailActivity.security())).withLink("tg://settings/devices"),
++                    new SearchResult(121, getString(R.string.TerminateAllSessions), "terminateAllSessionsRow", getString(R.string.Devices), R.drawable.msg2_devices, () -> f.presentFragment(ElsewireEmailActivity.security())).withLink("tg://settings/devices/terminate-sessions"),
++                    new SearchResult(122, getString(R.string.LinkDesktopDevice), getString(R.string.Devices), R.drawable.msg2_devices, () -> f.presentFragment(ElsewireEmailActivity.security())).withLink("tg://settings/devices/link-desktop"),
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java
 index b24af063..4ec5a394 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java
@@ -1281,6 +1372,13 @@ index b24af063..4ec5a394 100644
 @@ -761 +762 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
 -        session.app_name = "Telegram Android";
 +        session.app_name = "Elsewire Android";
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
+index 6c901957..aa42015c 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
+@@ -929 +929 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+-                presentSettingFragment(new SessionsActivity(0));
++                presentSettingFragment(ElsewireEmailActivity.security());
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ThemePreviewActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ThemePreviewActivity.java
 index 1184c8b7..ca3cc4a6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ThemePreviewActivity.java
@@ -1353,15 +1451,15 @@ index 7325c01c..4d228e1e 100644
 +            android:pathData="M 804 31 L 860 31 L 850.76 52 L 819.76 52 L 812.72 68 L 837.72 68 L 829.36 87 L 804.36 87 L 795.12 108 L 826.12 108 L 816 131 L 760 131 Z" />
 +    </group>
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index da8c1b75..4374d467 100644
+index da8c1b75..1e361329 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
-@@ -12177,0 +12178,34 @@
+@@ -12177,0 +12178,92 @@
 +
 +    <!-- Elsewire email authentication, added 2026-12-16. -->
 +    <string name="ElsewireCheckEmail">Check your email</string>
 +    <string name="ElsewireSignIn">Sign in</string>
-+    <string name="ElsewireServerHelp">Enter the address of your Elsewire server and your email. Only use a server you trust. Its operator can read messages stored on the server.</string>
++    <string name="ElsewireServerHelp">Enter your server address. Email is optional for key files and passkeys. Only use a server you trust. Its operator can read messages stored on the server.</string>
 +    <string name="ElsewireCodeSent">Enter the six-digit code sent to %1$s\n%2$s</string>
 +    <string name="ElsewirePasswordFor">Use your password for %1$s\n%2$s</string>
 +    <string name="ElsewireServerAddress">Server address</string>
@@ -1391,6 +1489,64 @@ index da8c1b75..4374d467 100644
 +    <string name="ElsewireQuotaExceeded">Your server storage quota is full.</string>
 +    <string name="ElsewireFilePending">File queued. Elsewire will retry when connected.</string>
 +    <string name="ElsewireFileError">Could not transfer the file.</string>
++    <string name="ElsewireMethods">Key file or passkey</string>
++    <string name="ElsewireCreateKey">Create with key file</string>
++    <string name="ElsewireOpenKey">Open key file</string>
++    <string name="ElsewireChooseKey">Choose key file</string>
++    <string name="ElsewireSaveKey">Save key file</string>
++    <string name="ElsewirePassphrase">Passphrase</string>
++    <string name="ElsewireRepeat">Repeat passphrase</string>
++    <string name="ElsewireBackup">Choose a strong passphrase. Keep a safe copy of the encrypted file apart from it. Both are needed to sign in. Without a trusted device or another sign-in method, loss may be permanent.</string>
++    <string name="ElsewireLocal">Your key and passphrase stay on this device. Choose the encrypted file you saved when creating your account.</string>
++    <string name="ElsewireKeyInvalid">Check the file, passphrase and server, then try again.</string>
++    <string name="ElsewireKeyMismatch">Enter the same nonempty passphrase twice.</string>
++    <string name="ElsewireKeyFailed">Could not read or verify the file. Discard any partial copy and try again.</string>
++    <string name="ElsewireKeyRetry">If the file was saved, try opening it before creating another account.</string>
++    <string name="ElsewirePasskeyLogin">Sign in with passkey</string>
++    <string name="ElsewirePasskeyEnroll">Add passkey</string>
++    <string name="ElsewireNoPasskeys">Passkeys require Android 9 or later and a linked HTTPS server.</string>
++    <string name="ElsewirePasskeyFailed">No passkey returned. Check your credential provider and server association or use another sign-in method.</string>
++    <string name="ElsewireLegacy">This server supports email sign-in only.</string>
++    <string name="ElsewireSecurity">Account security</string>
++    <string name="ElsewireSignAgain">Sign in again</string>
++    <string name="ElsewireBind">Sign in again to link this device. Trust begins when it is linked.</string>
++    <string name="ElsewireFresh">To add a factor or revoke another device, sign in again within five minutes before the change.</string>
++    <string name="ElsewireTotpEnroll">Set up authenticator</string>
++    <string name="ElsewireTotpCode">Authenticator code</string>
++    <string name="ElsewireTotpHelp">Scan this QR code or enter the setup key in your authenticator. Confirm with a six-digit code before %1$s.</string>
++    <string name="ElsewireTotpLogin">Enter the current six-digit code from your authenticator before %1$s.</string>
++    <string name="ElsewireTotpFailed">The code is incorrect, used or expired. Sign in again with a fresh code.</string>
++    <string name="ElsewireConfirmCode">Confirm code</string>
++    <string name="ElsewireFactors">Authenticator %1$s · Passkeys %2$d</string>
++    <string name="ElsewireRecovery">Account recovery</string>
++    <string name="ElsewireRecoveryHelp">A device becomes trusted after 72 hours. After requesting a reset, wait another 24 hours and finish here in the same session. Other trusted devices can cancel. Alerts arrive when the app is online and open. No recovery codes or support override.</string>
++    <string name="ElsewireTrustAt">Trusted from %1$s</string>
++    <string name="ElsewireTrusted">Trusted</string>
++    <string name="ElsewireServerTime">Server time %1$s</string>
++    <string name="ElsewireReset">Reset %1$s</string>
++    <string name="ElsewirePassword">password</string>
++    <string name="ElsewireKey">key file</string>
++    <string name="ElsewireTotp">authenticator</string>
++    <string name="ElsewirePasskeys">all passkeys</string>
++    <string name="ElsewirePending">Reset requested for %1$s on device %2$s. Finish between %3$s and %4$s.</string>
++    <string name="ElsewireFinish">Finish reset</string>
++    <string name="ElsewireCancelReset">Cancel reset</string>
++    <string name="ElsewireResetWarning">Completing a reset signs out all devices and removes their trusted status. Continue?</string>
++    <string name="ElsewireRevoke">Revoke device %1$s</string>
++    <string name="ElsewireRepeatPassword">Repeat password</string>
++    <string name="ElsewireThisDevice">This device · %1$s</string>
++    <string name="ElsewireSecurityAlert">Account security changed. Review Account security in Settings.</string>
++    <string name="ElsewireRecoveryAlert">A reset is pending. Check Account security in Settings.</string>
++    <string name="ElsewireConflict">Refresh and check device trust and deadlines. For enrollment or revocation, sign in again.</string>
++    <string name="ElsewireRefresh">Refresh</string>
++    <string name="ElsewireEvents">Recent activity</string>
++    <string name="ElsewireStarted">Reset requested</string>
++    <string name="ElsewireCancelled">Reset cancelled</string>
++    <string name="ElsewireFinished">Reset completed</string>
++    <string name="ElsewireExpired">Reset expired</string>
++    <string name="ElsewireRevoked">Device revoked</string>
++    <string name="ElsewireTotpOn">Authenticator enabled</string>
++    <string name="ElsewirePasskeyAdded">Passkey added</string>
 diff --git a/TMessagesProj_AppStandalone/build.gradle b/TMessagesProj_AppStandalone/build.gradle
 index 1d54701d..88d3ce80 100644
 --- a/TMessagesProj_AppStandalone/build.gradle
