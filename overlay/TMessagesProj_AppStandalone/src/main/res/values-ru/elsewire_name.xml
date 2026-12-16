@@ -142,4 +142,12 @@
     <string name="ElsewireSignIn">Войти</string>
     <string name="ElsewireStorageError">Разблокируйте устройство и проверьте, достаточно ли свободного места.</string>
     <string name="ElsewireUsePassword">Войти по паролю</string>
+    <string name="ElsewireSendingFile">Отправка файла…</string>
+    <string name="ElsewireSavingFile">Сохранение файла…</string>
+    <string name="ElsewireFileSent">Файл отправлен.</string>
+    <string name="ElsewireFileSaved">Файл сохранён.</string>
+    <string name="ElsewireFileTooLarge">Размер файла не должен превышать 2 ГБ.</string>
+    <string name="ElsewireQuotaExceeded">На сервере закончилось место для ваших файлов.</string>
+    <string name="ElsewireFilePending">Файл в очереди. Elsewire повторит попытку при подключении.</string>
+    <string name="ElsewireFileError">Не удалось передать файл.</string>
 </resources>

@@ -183,4 +183,12 @@
     <string name="ElsewireSignIn">Inloggen</string>
     <string name="ElsewireStorageError">Ontgrendel je apparaat en controleer de vrije opslagruimte.</string>
     <string name="ElsewireUsePassword">Inloggen met wachtwoord</string>
+    <string name="ElsewireSendingFile">Bestand verzenden…</string>
+    <string name="ElsewireSavingFile">Bestand opslaan…</string>
+    <string name="ElsewireFileSent">Bestand verzonden.</string>
+    <string name="ElsewireFileSaved">Bestand opgeslagen.</string>
+    <string name="ElsewireFileTooLarge">Bestanden mogen maximaal 2 GB groot zijn.</string>
+    <string name="ElsewireQuotaExceeded">Je opslagruimte op de server is vol.</string>
+    <string name="ElsewireFilePending">Bestand in de wachtrij. Elsewire probeert het opnieuw zodra er verbinding is.</string>
+    <string name="ElsewireFileError">Bestandsoverdracht mislukt.</string>
 </resources>

@@ -184,4 +184,12 @@
     <string name="ElsewireSignIn">Anmelden</string>
     <string name="ElsewireStorageError">Entsperre dein Gerät und prüfe den freien Speicherplatz.</string>
     <string name="ElsewireUsePassword">Mit Passwort anmelden</string>
+    <string name="ElsewireSendingFile">Datei wird gesendet…</string>
+    <string name="ElsewireSavingFile">Datei wird gespeichert…</string>
+    <string name="ElsewireFileSent">Datei gesendet.</string>
+    <string name="ElsewireFileSaved">Datei gespeichert.</string>
+    <string name="ElsewireFileTooLarge">Dateien dürfen höchstens 2 GB groß sein.</string>
+    <string name="ElsewireQuotaExceeded">Dein Speicherplatz auf dem Server ist voll.</string>
+    <string name="ElsewireFilePending">Datei vorgemerkt. Elsewire versucht es erneut, sobald eine Verbindung besteht.</string>
+    <string name="ElsewireFileError">Datei konnte nicht übertragen werden.</string>
 </resources>

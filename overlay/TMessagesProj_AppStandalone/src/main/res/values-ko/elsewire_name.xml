@@ -197,4 +197,12 @@
     <string name="ElsewireSignIn">로그인</string>
     <string name="ElsewireStorageError">기기 잠금을 해제하고 남은 저장 공간을 확인하세요.</string>
     <string name="ElsewireUsePassword">비밀번호로 로그인</string>
+    <string name="ElsewireSendingFile">파일 전송 중…</string>
+    <string name="ElsewireSavingFile">파일 저장 중…</string>
+    <string name="ElsewireFileSent">파일을 보냈습니다.</string>
+    <string name="ElsewireFileSaved">파일을 저장했습니다.</string>
+    <string name="ElsewireFileTooLarge">파일 크기는 2GB 이하여야 합니다.</string>
+    <string name="ElsewireQuotaExceeded">서버 저장 공간을 모두 사용했습니다.</string>
+    <string name="ElsewireFilePending">파일을 대기열에 추가했습니다. 연결되면 다시 시도합니다.</string>
+    <string name="ElsewireFileError">파일을 전송할 수 없습니다.</string>
 </resources>

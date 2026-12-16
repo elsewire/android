@@ -145,4 +145,12 @@
     <string name="ElsewireSignIn">Увійти</string>
     <string name="ElsewireStorageError">Розблокуйте пристрій і перевірте, чи достатньо вільного місця.</string>
     <string name="ElsewireUsePassword">Увійти за паролем</string>
+    <string name="ElsewireSendingFile">Надсилання файлу…</string>
+    <string name="ElsewireSavingFile">Збереження файлу…</string>
+    <string name="ElsewireFileSent">Файл надіслано.</string>
+    <string name="ElsewireFileSaved">Файл збережено.</string>
+    <string name="ElsewireFileTooLarge">Розмір файлу не має перевищувати 2 ГБ.</string>
+    <string name="ElsewireQuotaExceeded">На сервері закінчилося місце для ваших файлів.</string>
+    <string name="ElsewireFilePending">Файл у черзі. Elsewire повторить спробу після підключення.</string>
+    <string name="ElsewireFileError">Не вдалося передати файл.</string>
 </resources>
