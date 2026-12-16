@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1536" android:viewportHeight="1536">
+    <!-- The 1024 px icon occupies the central 72 dp of the adaptive canvas. -->
+    <group android:translateX="392.16" android:translateY="552.24"
+        android:scaleX="2.32" android:scaleY="2.32">
+        <path android:fillColor="#060706"
+            android:pathData="M74,0 L192,0 L176,36 L88,36 L77,56 L133,56 L116,88 L60,88 L49,108 L114,108 L176,52 L226,52 L222,102 L278,20 L324,20 L228,162 L187,162 L186,98 L86,186 L67,136 L0,136 Z" />
+    </group>
+</vector>

@@ -1,0 +1,1453 @@
+diff --git a/.gitignore b/.gitignore
+index 9db93003..f0f1728e 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -16,0 +17 @@ TMessagesProj/jni/ffmpeg/build_android
++/TMessagesProj_AppStandalone/src/main/jniLibs/
+diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
+index 1bbc8b86..3b79de4f 100644
+--- a/TMessagesProj/build.gradle
++++ b/TMessagesProj/build.gradle
+@@ -160,0 +161,5 @@ android {
++        // Build only the architectures shipped by the standalone Rust client.
++        ndk {
++            abiFilters "arm64-v8a", "x86_64"
++        }
++
+@@ -268 +273 @@ def getProps(String propName) {
+-apply plugin: 'com.google.gms.google-services'
++
+diff --git a/TMessagesProj/config/release/AndroidManifest_standalone.xml b/TMessagesProj/config/release/AndroidManifest_standalone.xml
+index 53e0fa79..6df48827 100644
+--- a/TMessagesProj/config/release/AndroidManifest_standalone.xml
++++ b/TMessagesProj/config/release/AndroidManifest_standalone.xml
+@@ -1,0 +2 @@
++<!-- Modified for Elsewire on 2026-12-16. -->
+@@ -6,29 +7,8 @@
+-    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+-    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+-    <uses-feature android:name="android.hardware.location" android:required="false" />
+-    <uses-feature android:name="android.hardware.LOCATION" android:required="false" />
+-
+-    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+-    <uses-permission android:name="${applicationId}.permission.MAPS_RECEIVE"/>
+-    <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES"/>
+-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+-    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+-    <uses-permission android:name="android.permission.CALL_PHONE" />
+-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
+-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+-    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+-
+-    <permission android:name="${applicationId}.permission.MAPS_RECEIVE" android:protectionLevel="signature"/>
+-
+-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+-    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
+-    <uses-permission android:name="android.permission.SEND_SMS" />
++    <!-- Allow only the permissions needed by the text client, including library manifests. -->
++    <uses-permission tools:node="removeAll" />
++    <uses-permission-sdk-23 tools:node="removeAll" />
++    <uses-permission android:name="android.permission.INTERNET" />
++    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
++    <uses-permission android:name="android.permission.WAKE_LOCK" />
++    <uses-permission android:name="android.permission.VIBRATE" />
++    <uses-permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+@@ -37,2 +17,2 @@
+-        android:icon="@mipmap/ic_launcher_sa"
+-        android:roundIcon="@mipmap/ic_launcher_sa"
++        android:icon="@mipmap/elsewire_app"
++        android:roundIcon="@mipmap/elsewire_app"
+@@ -44 +24 @@
+-        android:requestLegacyExternalStorage="true"
++        tools:remove="android:requestLegacyExternalStorage,android:preserveLegacyExternalStorage"
+diff --git a/TMessagesProj/jni/intro/IntroRenderer.c b/TMessagesProj/jni/intro/IntroRenderer.c
+index a999f94f..401cf3de 100644
+--- a/TMessagesProj/jni/intro/IntroRenderer.c
++++ b/TMessagesProj/jni/intro/IntroRenderer.c
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -2728,2 +2729,2 @@ JNIEXPORT void Java_org_telegram_messenger_Intro_onSurfaceCreated(JNIEnv *env, j
+-    telegram_plane = create_textured_rectangle(CSizeMake(82, 74), telegram_plane_texture);
+-    telegram_plane.params.anchor = xyzMake(6, -5, 0);
++    telegram_plane = create_textured_rectangle(CSizeMake(104, 60), telegram_plane_texture);
++    telegram_plane.params.anchor = xyzMake(0, 0, 0);
+diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
+index b2964458..385507ac 100644
+--- a/TMessagesProj/proguard-rules.pro
++++ b/TMessagesProj/proguard-rules.pro
+@@ -99 +99,2 @@
+-#-dontobfuscate
+\ No newline at end of file
++#-dontobfuscate
++-keep class org.telegram.tgnet.elsewire.NativeBridge { *; }
+diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
+index b5f91ded..3ef21bcb 100644
+--- a/TMessagesProj/src/main/AndroidManifest.xml
++++ b/TMessagesProj/src/main/AndroidManifest.xml
+@@ -1,0 +2 @@
++<!-- Modified for Elsewire on 2026-12-16. -->
+@@ -37 +37,0 @@
+-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+@@ -83 +82,0 @@
+-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="replace" />
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+index 918eeb7e..221c3abf 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -3785 +3786 @@ public class AndroidUtilities {
+-            storageDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Telegram");
++            storageDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Elsewire");
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+index 6898ab90..4cd92e41 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -269 +270 @@ public class ApplicationLoader extends Application {
+-        app.initPushServices();
++        // No Telegram push registration on a standalone instance.
+@@ -276 +277 @@ public class ApplicationLoader extends Application {
+-            ContactsController.getInstance(a).checkAppAccount();
++            org.telegram.tgnet.elsewire.ElsewireRpc.start(a);
+@@ -279 +280 @@ public class ApplicationLoader extends Application {
+-        BillingController.getInstance().startConnection();
++
+@@ -378 +379 @@ public class ApplicationLoader extends Application {
+-        AndroidUtilities.runOnUIThread(ApplicationLoader::startPushService);
++
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
+index 41ce86e1..796126ec 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ContactsController.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -68,2 +68,0 @@ public class ContactsController extends BaseController {
+-    private String inviteLink;
+-    private boolean updatingInviteLink;
+@@ -351,25 +349,0 @@ public class ContactsController extends BaseController {
+-    public void checkInviteText() {
+-        SharedPreferences preferences = MessagesController.getMainSettings(currentAccount);
+-        inviteLink = preferences.getString("invitelink", null);
+-        int time = preferences.getInt("invitelinktime", 0);
+-        if (!updatingInviteLink && (inviteLink == null || Math.abs(System.currentTimeMillis() / 1000 - time) >= 86400)) {
+-            updatingInviteLink = true;
+-            TLRPC.TL_help_getInviteText req = new TLRPC.TL_help_getInviteText();
+-            getConnectionsManager().sendRequest(req, (response, error) -> {
+-                if (response != null) {
+-                    final TLRPC.TL_help_inviteText res = (TLRPC.TL_help_inviteText) response;
+-                    if (res.message.length() != 0) {
+-                        AndroidUtilities.runOnUIThread(() -> {
+-                            updatingInviteLink = false;
+-                            SharedPreferences preferences1 = MessagesController.getMainSettings(currentAccount);
+-                            SharedPreferences.Editor editor = preferences1.edit();
+-                            editor.putString("invitelink", inviteLink = res.message);
+-                            editor.putInt("invitelinktime", (int) (System.currentTimeMillis() / 1000));
+-                            editor.commit();
+-                        });
+-                    }
+-                }
+-            }, ConnectionsManager.RequestFlagFailOnServerErrors);
+-        }
+-    }
+-
+@@ -377,10 +351,2 @@ public class ContactsController extends BaseController {
+-        String link = inviteLink == null ? "https://telegram.org/dl" : inviteLink;
+-        if (contacts <= 1) {
+-            return LocaleController.formatString(R.string.InviteText2, link);
+-        } else {
+-            try {
+-                return String.format(LocaleController.getPluralString("InviteTextNum", contacts), contacts, link);
+-            } catch (Exception e) {
+-                return LocaleController.formatString(R.string.InviteText2, link);
+-            }
+-        }
++        // The private build has no public download URL. Never share an upstream installation link.
++        return LocaleController.getString(R.string.InviteText2);
+@@ -394 +360 @@ public class ContactsController extends BaseController {
+-                Account[] accounts = am.getAccountsByType("org.telegram.messenger");
++                Account[] accounts = am.getAccountsByType(ApplicationLoader.applicationContext.getPackageName());
+@@ -426 +392 @@ public class ContactsController extends BaseController {
+-                        systemAccount = new Account("" + getUserConfig().getClientUserId(), "org.telegram.messenger");
++                        systemAccount = new Account("" + getUserConfig().getClientUserId(), ApplicationLoader.applicationContext.getPackageName());
+@@ -440 +406 @@ public class ContactsController extends BaseController {
+-            Account[] accounts = am.getAccountsByType("org.telegram.messenger");
++            Account[] accounts = am.getAccountsByType(ApplicationLoader.applicationContext.getPackageName());
+@@ -516 +482 @@ public class ContactsController extends BaseController {
+-                        Account[] accounts = am.getAccountsByType("org.telegram.messenger");
++                        Account[] accounts = am.getAccountsByType(ApplicationLoader.applicationContext.getPackageName());
+@@ -534 +500 @@ public class ContactsController extends BaseController {
+-                        systemAccount = new Account("" + getUserConfig().getClientUserId(), "org.telegram.messenger");
++                        systemAccount = new Account("" + getUserConfig().getClientUserId(), ApplicationLoader.applicationContext.getPackageName());
+@@ -2358 +2324 @@ public class ContactsController extends BaseController {
+-        builder.withValue(ContactsContract.Data.DATA2, "Telegram Profile");
++        builder.withValue(ContactsContract.Data.DATA2, "Elsewire Profile");
+@@ -2367 +2333 @@ public class ContactsController extends BaseController {
+-        builder.withValue(ContactsContract.Data.DATA2, "Telegram Voice Call");
++        builder.withValue(ContactsContract.Data.DATA2, "Elsewire Voice Call");
+@@ -2376 +2342 @@ public class ContactsController extends BaseController {
+-        builder.withValue(ContactsContract.Data.DATA2, "Telegram Video Call");
++        builder.withValue(ContactsContract.Data.DATA2, "Elsewire Video Call");
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java b/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java
+index 28d73e41..788f8c7e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -106,2 +107,2 @@ public class FilesMigrationService extends Service {
+-        File telegramPath = new File(newPath, "Telegram");
+-        File oldPath = new File(path, "Telegram");
++        File telegramPath = new File(newPath, "Elsewire");
++        File oldPath = new File(path, "Elsewire");
+@@ -213 +214 @@ public class FilesMigrationService extends Service {
+-            File oldDirectory = new File(path, "Telegram");
++            File oldDirectory = new File(path, "Elsewire");
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+index 082cd9d8..cc901899 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -2518 +2519 @@ public class ImageLoader {
+-                            publicMediaDir = new File(publicMediaDir, "Telegram");
++                            publicMediaDir = new File(publicMediaDir, "Elsewire");
+@@ -2525 +2526 @@ public class ImageLoader {
+-                    telegramPath = new File(newPath, "Telegram");
++                    telegramPath = new File(newPath, "Elsewire");
+@@ -2534 +2535 @@ public class ImageLoader {
+-                    telegramPath = new File(path, "Telegram");
++                    telegramPath = new File(path, "Elsewire");
+@@ -2544 +2545 @@ public class ImageLoader {
+-                            telegramPath = new File(path, "Telegram");
++                            telegramPath = new File(path, "Elsewire");
+@@ -2553 +2554 @@ public class ImageLoader {
+-                        File imagePath = new File(telegramPath, "Telegram Images");
++                        File imagePath = new File(telegramPath, "Elsewire Images");
+@@ -2566 +2567 @@ public class ImageLoader {
+-                        File videoPath = new File(telegramPath, "Telegram Video");
++                        File videoPath = new File(telegramPath, "Elsewire Video");
+@@ -2579 +2580 @@ public class ImageLoader {
+-                        File audioPath = new File(telegramPath, "Telegram Audio");
++                        File audioPath = new File(telegramPath, "Elsewire Audio");
+@@ -2593 +2594 @@ public class ImageLoader {
+-                        File documentPath = new File(telegramPath, "Telegram Documents");
++                        File documentPath = new File(telegramPath, "Elsewire Documents");
+@@ -2607 +2608 @@ public class ImageLoader {
+-                        File normalNamesPath = new File(telegramPath, "Telegram Files");
++                        File normalNamesPath = new File(telegramPath, "Elsewire Files");
+@@ -2621 +2622 @@ public class ImageLoader {
+-                        File normalNamesPath = new File(telegramPath, "Telegram Stories");
++                        File normalNamesPath = new File(telegramPath, "Elsewire Stories");
+@@ -2636 +2637 @@ public class ImageLoader {
+-                        File imagePath = new File(publicMediaDir, "Telegram Images");
++                        File imagePath = new File(publicMediaDir, "Elsewire Images");
+@@ -2649 +2650 @@ public class ImageLoader {
+-                        File videoPath = new File(publicMediaDir, "Telegram Video");
++                        File videoPath = new File(publicMediaDir, "Elsewire Video");
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+index fae14422..2b995c41 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/LocaleController.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -1481 +1482 @@ public class LocaleController {
+-        String value = getInstance().localizationExternal.getByResName(key);
++        String value = BuildVars.USE_CLOUD_STRINGS ? getInstance().localizationExternal.getByResName(key) : null;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index e7805d34..f8f33eff 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -5817 +5818 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                final File dirDest = new File(Environment.DIRECTORY_DOWNLOADS, "Telegram");
++                final File dirDest = new File(Environment.DIRECTORY_DOWNLOADS, "Elsewire");
+@@ -5839 +5840 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                final File destDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Telegram");
++                final File destDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Elsewire");
+@@ -6059 +6060 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Telegram");
++                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Elsewire");
+@@ -6063 +6064 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Telegram");
++                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Elsewire");
+@@ -6073 +6074 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                            dir = new File(dir, "Telegram");
++                            dir = new File(dir, "Elsewire");
+@@ -6218 +6219 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                    final File dirDest = new File(Environment.DIRECTORY_PICTURES, "Telegram");
++                    final File dirDest = new File(Environment.DIRECTORY_PICTURES, "Elsewire");
+@@ -6240 +6241 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                    final File destDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Telegram");
++                    final File destDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Elsewire");
+@@ -6371 +6372 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                File dirDest = new File(Environment.DIRECTORY_PICTURES, "Telegram");
++                File dirDest = new File(Environment.DIRECTORY_PICTURES, "Elsewire");
+@@ -6379 +6380 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                File dirDest = new File(Environment.DIRECTORY_MOVIES, "Telegram");
++                File dirDest = new File(Environment.DIRECTORY_MOVIES, "Elsewire");
+@@ -6387 +6388 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                File dirDest = new File(Environment.DIRECTORY_DOWNLOADS, "Telegram");
++                File dirDest = new File(Environment.DIRECTORY_DOWNLOADS, "Elsewire");
+@@ -6395 +6396 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+-                File dirDest = new File(Environment.DIRECTORY_MUSIC, "Telegram");
++                File dirDest = new File(Environment.DIRECTORY_MUSIC, "Elsewire");
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 5e8a3a77..f3a20f33 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -3756 +3757 @@ public class MessagesController extends BaseController implements NotificationCe
+-        user.first_name = "Telegram";
++        user.first_name = "Elsewire";
+@@ -3766 +3767 @@ public class MessagesController extends BaseController implements NotificationCe
+-        user.first_name = "Telegram";
++        user.first_name = "Elsewire";
+@@ -14314,0 +14316 @@ public class MessagesController extends BaseController implements NotificationCe
++        org.telegram.tgnet.elsewire.ElsewireRpc.logout(currentAccount, type);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
+index f0c98d10..baab9aeb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -1542,2 +1543,2 @@ public class SharedConfig {
+-                File telegramPath = new File(Environment.getExternalStorageDirectory(), "Telegram");
+-                File imagePath = new File(telegramPath, "Telegram Images");
++                File telegramPath = new File(Environment.getExternalStorageDirectory(), "Elsewire");
++                File imagePath = new File(telegramPath, "Elsewire Images");
+@@ -1545 +1546 @@ public class SharedConfig {
+-                File videoPath = new File(telegramPath, "Telegram Video");
++                File videoPath = new File(telegramPath, "Elsewire Video");
+diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+index 56b762ca..c98afca5 100644
+--- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
++++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -2,0 +4,2 @@ package org.telegram.tgnet;
++import org.telegram.tgnet.elsewire.ElsewireRpc;
++
+@@ -132 +135 @@ public class ConnectionsManager extends BaseController {
+-    private int connectionState;
++    private volatile int connectionState;
+@@ -170,3 +173 @@ public class ConnectionsManager extends BaseController {
+-        Utilities.stageQueue.postRunnable(() -> {
+-            native_discardConnection(currentAccount, dcId, connectionType);
+-        });
++        // MTProto is not initialized in the Elsewire client.
+@@ -176,3 +177 @@ public class ConnectionsManager extends BaseController {
+-        Utilities.stageQueue.postRunnable(() -> {
+-            native_failNotRunningRequest(currentAccount, requestToken);
+-        });
++        // MTProto is not initialized in the Elsewire client.
+@@ -216,61 +215,2 @@ public class ConnectionsManager extends BaseController {
+-        connectionState = native_getConnectionState(currentAccount);
+-        String deviceModel;
+-        String systemLangCode;
+-        String langCode;
+-        String appVersion;
+-        String systemVersion;
+-        File config = ApplicationLoader.getFilesDirFixed();
+-        if (instance != 0) {
+-            config = new File(config, "account" + instance);
+-            config.mkdirs();
+-        }
+-        String configPath = config.toString();
+-        boolean enablePushConnection = isPushConnectionEnabled();
+-        try {
+-            systemLangCode = LocaleController.getSystemLocaleStringIso639().toLowerCase();
+-            langCode = LocaleController.getLocaleStringIso639().toLowerCase();
+-            deviceModel = Build.MANUFACTURER + Build.MODEL;
+-            PackageInfo pInfo = ApplicationLoader.applicationContext.getPackageManager().getPackageInfo(ApplicationLoader.applicationContext.getPackageName(), 0);
+-            appVersion = pInfo.versionName + " (" + pInfo.versionCode + ")";
+-            if (BuildVars.DEBUG_PRIVATE_VERSION) {
+-                appVersion += " pbeta";
+-            } else if (BuildVars.DEBUG_VERSION) {
+-                appVersion += " beta";
+-            }
+-            systemVersion = "SDK " + Build.VERSION.SDK_INT;
+-        } catch (Exception e) {
+-            systemLangCode = "en";
+-            langCode = "";
+-            deviceModel = "Android unknown";
+-            appVersion = "App version unknown";
+-            systemVersion = "SDK " + Build.VERSION.SDK_INT;
+-        }
+-        if (systemLangCode.trim().length() == 0) {
+-            systemLangCode = "en";
+-        }
+-        if (deviceModel.trim().length() == 0) {
+-            deviceModel = "Android unknown";
+-        }
+-        if (appVersion.trim().length() == 0) {
+-            appVersion = "App version unknown";
+-        }
+-        if (systemVersion.trim().length() == 0) {
+-            systemVersion = "SDK Unknown";
+-        }
+-        getUserConfig().loadConfig();
+-        String pushString = getRegId();
+-        String fingerprint = AndroidUtilities.getCertificateSHA256Fingerprint();
+-
+-        int timezoneOffset = (TimeZone.getDefault().getRawOffset() + TimeZone.getDefault().getDSTSavings()) / 1000;
+-        SharedPreferences mainPreferences;
+-        if (currentAccount == 0) {
+-            mainPreferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
+-        } else {
+-            mainPreferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig" + currentAccount, Activity.MODE_PRIVATE);
+-        }
+-        forceTryIpV6 = mainPreferences.getBoolean("forceTryIpV6", false);
+-        boolean userPremium = false;
+-        if (getUserConfig().getCurrentUser() != null) {
+-            userPremium = getUserConfig().getCurrentUser().premium;
+-        }
+-        init(SharedConfig.buildVersion(), TLRPC.LAYER, BuildVars.APP_ID, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, FileLog.getNetworkLogPath(), pushString, fingerprint, timezoneOffset, getUserConfig().getClientUserId(), userPremium, enablePushConnection);
++        // Elsewire never opens an MTProto session or sends fallback requests to a datacenter.
++        connectionState = ApplicationLoader.isNetworkOnline() ? ConnectionStateConnected : ConnectionStateWaitingForNetwork;
+@@ -304 +244 @@ public class ConnectionsManager extends BaseController {
+-        return native_getCurrentTimeMillis(currentAccount);
++        return System.currentTimeMillis();
+@@ -308 +248 @@ public class ConnectionsManager extends BaseController {
+-        return native_getCurrentTime(currentAccount);
++        return (int) (System.currentTimeMillis() / 1000L);
+@@ -312 +252 @@ public class ConnectionsManager extends BaseController {
+-        return native_getCurrentDatacenterId(currentAccount);
++        return 0;
+@@ -316 +256 @@ public class ConnectionsManager extends BaseController {
+-        return native_getCurrentAuthKeyId(currentAccount);
++        return 0;
+@@ -320 +260 @@ public class ConnectionsManager extends BaseController {
+-        return native_getTimeDifference(currentAccount);
++        return 0;
+@@ -423,0 +364 @@ public class ConnectionsManager extends BaseController {
++        if (ElsewireRpc.dispatch(currentAccount, requestToken, object, onComplete, onCompleteTimestamp, onQuickAck, onWriteToSocket)) return;
+@@ -617,0 +559 @@ public class ConnectionsManager extends BaseController {
++        if (ElsewireRpc.cancel(currentAccount, token, onCancelled)) return;
+@@ -629 +571 @@ public class ConnectionsManager extends BaseController {
+-        native_cleanUp(currentAccount, resetKeys);
++        // MTProto is not initialized in the Elsewire client.
+@@ -632,0 +575 @@ public class ConnectionsManager extends BaseController {
++        if (ElsewireRpc.cancelGuid(currentAccount, guid)) return;
+@@ -638,0 +582 @@ public class ConnectionsManager extends BaseController {
++        if (ElsewireRpc.bind(currentAccount, requestToken, guid)) return;
+@@ -646 +590 @@ public class ConnectionsManager extends BaseController {
+-        native_applyDatacenterAddress(currentAccount, datacenterId, ipAddress, port);
++        // MTProto is not initialized in the Elsewire client.
+@@ -657 +601 @@ public class ConnectionsManager extends BaseController {
+-        native_setUserId(currentAccount, id);
++        // MTProto is not initialized in the Elsewire client.
+@@ -661,3 +605,11 @@ public class ConnectionsManager extends BaseController {
+-        byte selectedStrategy = getIpStrategy();
+-        if (BuildVars.LOGS_ENABLED) {
+-            FileLog.d("selected ip strategy " + selectedStrategy);
++        // A loopback server can remain reachable without an Android default network.
++        if (!getUserConfig().isClientActivated()) {
++            reportReachability(ApplicationLoader.isNetworkOnline());
++        }
++    }
++
++    public void reportReachability(boolean reachable) {
++        int state = reachable ? ConnectionStateConnected : ConnectionStateWaitingForNetwork;
++        if (state != connectionState) {
++            connectionState = state;
++            AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.didUpdateConnectionState));
+@@ -665,2 +616,0 @@ public class ConnectionsManager extends BaseController {
+-        native_setIpStrategy(currentAccount, selectedStrategy);
+-        native_setNetworkAvailable(currentAccount, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), ApplicationLoader.isConnectionSlow());
+@@ -670 +620 @@ public class ConnectionsManager extends BaseController {
+-        native_setPushConnectionEnabled(currentAccount, value);
++        // MTProto is not initialized in the Elsewire client.
+@@ -674,47 +624 @@ public class ConnectionsManager extends BaseController {
+-        final SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("mainconfig", Activity.MODE_PRIVATE);
+-        final ProxySettings proxySettings = ProxySettings.fromSharedPreferences(preferences);
+-        if (preferences.getBoolean("proxy_enabled", false) && proxySettings.isValid()) {
+-            if (proxySettings.getType() == ProxySettings.Type.WEB) {
+-                int localPort = WebProxyTransport.start(proxySettings.getAddress(), proxySettings.getSecret());
+-                native_setProxySettings(currentAccount, "127.0.0.1", localPort != 0 ? localPort : 9, "", "",
+-                        proxySettings.getSecret());
+-            } else {
+-                native_setProxySettings(currentAccount, proxySettings.getAddress(), proxySettings.getPort(),
+-                        proxySettings.getUser(), proxySettings.getPassword(), proxySettings.getSecret());
+-            }
+-        }
+-        String installer = "";
+-        try {
+-            Context context = ApplicationLoader.applicationContext;
+-            if (Build.VERSION.SDK_INT >= 30) {
+-                InstallSourceInfo installSourceInfo = context.getPackageManager().getInstallSourceInfo(context.getPackageName());
+-                if (installSourceInfo != null) {
+-                    installer = installSourceInfo.getInitiatingPackageName();
+-                    if (installer == null) {
+-                        installer = installSourceInfo.getInstallingPackageName();
+-                    }
+-                }
+-            } else {
+-                installer = context.getPackageManager().getInstallerPackageName(context.getPackageName());
+-            }
+-        } catch (Throwable ignore) {
+-
+-        }
+-        if (installer == null) {
+-            installer = "";
+-        }
+-        String packageId = "";
+-        try {
+-            packageId = ApplicationLoader.applicationContext.getPackageName();
+-        } catch (Throwable ignore) {
+-
+-        }
+-        if (packageId == null) {
+-            packageId = "";
+-        }
+-
+-        // Server config: the account's sessions run on the Rust MTProto engine (jni/tgnet/EngineHost.h).
+-        // Read at each account's first init, so a change takes effect after a restart.
+-        native_setRustEngine(currentAccount, isMtprotoEngineEnabled(currentAccount));
+-        native_init(currentAccount, version, layer, apiId, deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, logPath, regId, cFingerprint, installer, packageId, timezoneOffset, userId, userPremium, enablePushConnection, ApplicationLoader.isNetworkOnline(), ApplicationLoader.getCurrentNetworkType(), SharedConfig.measureDevicePerformanceClass());
+-        checkConnection();
++        // MTProto is not initialized in the Elsewire client.
+@@ -728,4 +632 @@ public class ConnectionsManager extends BaseController {
+-        langCode = langCode.replace('_', '-').toLowerCase();
+-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+-            native_setLangCode(a, langCode);
+-        }
++        // MTProto is not initialized in the Elsewire client.
+@@ -735,14 +636 @@ public class ConnectionsManager extends BaseController {
+-        String pushString = regId;
+-        if (!TextUtils.isEmpty(pushString) && type == PushListenerController.PUSH_TYPE_HUAWEI) {
+-            pushString = "huawei://" + pushString;
+-        }
+-        if (TextUtils.isEmpty(pushString) && !TextUtils.isEmpty(status)) {
+-            pushString = status;
+-        }
+-        if (TextUtils.isEmpty(pushString)) {
+-            String tag = type == PushListenerController.PUSH_TYPE_FIREBASE ? "FIREBASE" : "HUAWEI";
+-            pushString = SharedConfig.pushStringStatus = "__" + tag + "_GENERATING_SINCE_" + getInstance(0).getCurrentTime() + "__";
+-        }
+-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+-            native_setRegId(a, pushString);
+-        }
++        // MTProto is not initialized in the Elsewire client.
+@@ -752,4 +640 @@ public class ConnectionsManager extends BaseController {
+-        langCode = langCode.replace('_', '-').toLowerCase();
+-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+-            native_setSystemLangCode(a, langCode);
+-        }
++        // MTProto is not initialized in the Elsewire client.
+@@ -759,3 +644 @@ public class ConnectionsManager extends BaseController {
+-        SharedPreferences preferences = MessagesController.getGlobalMainSettings();
+-        preferences.edit().remove("language_showed2").commit();
+-        native_switchBackend(currentAccount, restart);
++        // MTProto is not initialized in the Elsewire client.
+@@ -765 +648 @@ public class ConnectionsManager extends BaseController {
+-        return native_isTestBackend(currentAccount) != 0;
++        return false;
+@@ -769 +652 @@ public class ConnectionsManager extends BaseController {
+-        native_resumeNetwork(currentAccount, true);
++        // MTProto is not initialized in the Elsewire client.
+@@ -773 +656 @@ public class ConnectionsManager extends BaseController {
+-        native_updateDcSettings(currentAccount);
++        // MTProto is not initialized in the Elsewire client.
+@@ -777 +660 @@ public class ConnectionsManager extends BaseController {
+-        native_moveDatacenter(currentAccount, dcId);
++        // MTProto is not initialized in the Elsewire client.
+@@ -785,9 +668 @@ public class ConnectionsManager extends BaseController {
+-        if (settings == null || !settings.isValid()) {
+-            return 0;
+-        }
+-        if (settings.getType() == ProxySettings.Type.WEB) {
+-            WebProxyConnectionTester.getInstance().checkProxy(settings, requestTimeDelegate, this::checkWebProxyInternal);
+-            return 0;
+-        }
+-
+-        return native_checkProxy(currentAccount, settings.getAddress(), settings.getPort(), settings.getUser(), settings.getPassword(), settings.getSecret(), requestTimeDelegate);
++        return 0;
+@@ -797 +672 @@ public class ConnectionsManager extends BaseController {
+-        native_checkProxy(currentAccount, "127.0.0.1", port, "", "", settings.getSecret(), requestTimeDelegate);
++        // MTProto is not initialized in the Elsewire client.
+@@ -822 +697 @@ public class ConnectionsManager extends BaseController {
+-            native_pauseNetwork(currentAccount);
++            ElsewireRpc.setActive(currentAccount, false);
+@@ -834 +709 @@ public class ConnectionsManager extends BaseController {
+-            native_resumeNetwork(currentAccount, false);
++            ElsewireRpc.setActive(currentAccount, true);
+@@ -910,30 +785 @@ public class ConnectionsManager extends BaseController {
+-        Utilities.globalQueue.postRunnable(() -> {
+-            boolean networkOnline = ApplicationLoader.isNetworkOnline();
+-            Utilities.stageQueue.postRunnable(() -> {
+-                FileLog.d("13. currentTask == " + currentTask);
+-                if (currentTask != null || second == 0 && Math.abs(lastDnsRequestTime - System.currentTimeMillis()) < 10000 || !networkOnline) {
+-                    if (BuildVars.LOGS_ENABLED) {
+-                        FileLog.d("don't start task, current task = " + currentTask + " next task = " + second + " time diff = " + Math.abs(lastDnsRequestTime - System.currentTimeMillis()) + " network = " + ApplicationLoader.isNetworkOnline());
+-                    }
+-                    return;
+-                }
+-                lastDnsRequestTime = System.currentTimeMillis();
+-                if (second == 2) {
+-                    if (BuildVars.LOGS_ENABLED) {
+-                        FileLog.d("start mozilla txt task");
+-                    }
+-                    MozillaDnsLoadTask task = new MozillaDnsLoadTask(currentAccount);
+-                    task.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, null, null, null);
+-                    FileLog.d("9. currentTask = mozilla");
+-                    currentTask = task;
+-                } else {
+-                    if (BuildVars.LOGS_ENABLED) {
+-                        FileLog.d("start google txt task");
+-                    }
+-                    GoogleDnsLoadTask task = new GoogleDnsLoadTask(currentAccount);
+-                    task.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, null, null, null);
+-                    FileLog.d("11. currentTask = dnstxt");
+-                    currentTask = task;
+-                }
+-            });
+-        });
++        // MTProto is not initialized in the Elsewire client.
+@@ -995,37 +841 @@ public class ConnectionsManager extends BaseController {
+-        String address = "";
+-        int port = 0;
+-        String username = "";
+-        String password = "";
+-        String secret = "";
+-
+-        if (enabled && settings != null && settings.isValid()) {
+-            address = settings.getAddress();
+-            port = settings.getPort();
+-            username = settings.getUser();
+-            password = settings.getPassword();
+-            secret = settings.getSecret();
+-
+-            if (settings.getType() == ProxySettings.Type.WEB) {
+-                int localPort = WebProxyTransport.start(address, secret);
+-                address = "127.0.0.1";
+-                port = localPort != 0 ? localPort : 9;
+-                username = "";
+-                password = "";
+-            } else {
+-                WebProxyTransport.stop();
+-            }
+-        } else {
+-            WebProxyTransport.stop();
+-        }
+-
+-        for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+-            if (enabled && settings != null && settings.isValid()) {
+-                native_setProxySettings(a, address, port, username, password, secret);
+-            } else {
+-                native_setProxySettings(a, "", 1080, "", "", "");
+-            }
+-            AccountInstance accountInstance = AccountInstance.getInstance(a);
+-            if (accountInstance.getUserConfig().isClientActivated()) {
+-                accountInstance.getMessagesController().checkPromoInfo(true);
+-            }
+-        }
++        // MTProto is not initialized in the Elsewire client.
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
+index 969ef6d3..2eebf219 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -1034 +1035 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+-                if (file.isDirectory() && file.getName().equals("Telegram")) {
++                if (file.isDirectory() && file.getName().equals("Elsewire")) {
+@@ -1415 +1416 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+-            File telegramPath = new File(ApplicationLoader.applicationContext.getExternalFilesDir(null), "Telegram");
++            File telegramPath = new File(ApplicationLoader.applicationContext.getExternalFilesDir(null), "Elsewire");
+@@ -1418 +1419 @@ public class ChatAttachAlertDocumentLayout extends ChatAttachAlert.AttachAlertLa
+-                fs.title = "Telegram";
++                fs.title = "Elsewire";
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java
+index c973e296..ee7c9b41 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -15,4 +15,0 @@ import static org.telegram.messenger.LocaleController.getString;
+-import android.Manifest;
+-import android.annotation.TargetApi;
+-import android.app.Activity;
+-import android.app.Dialog;
+@@ -22 +18,0 @@ import android.content.SharedPreferences;
+-import android.content.pm.PackageManager;
+@@ -26 +21,0 @@ import android.net.Uri;
+-import android.os.Build;
+@@ -28,2 +22,0 @@ import android.os.Bundle;
+-import android.os.SystemClock;
+-import android.provider.Settings;
+@@ -54 +46,0 @@ import org.telegram.messenger.AndroidUtilities;
+-import org.telegram.messenger.ApplicationLoader;
+@@ -155,2 +146,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-    private AlertDialog permissionDialog;
+-    private boolean askAboutContacts = true;
+@@ -166,2 +155,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-    private boolean checkPermission = true;
+-    private long permissionRequestTime;
+@@ -191 +178,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-        checkPermission = UserConfig.getInstance(currentAccount).syncContacts;
+@@ -217 +203,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-        getContactsController().checkInviteText();
+@@ -1075,27 +1060,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-    @Override
+-    public void onBecomeFullyVisible() {
+-        super.onBecomeFullyVisible();
+-        if (checkPermission && Build.VERSION.SDK_INT >= 23) {
+-            Activity activity = getParentActivity();
+-            if (activity != null) {
+-                checkPermission = false;
+-                if (activity.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED/* ||
+-                    activity.checkSelfPermission(Manifest.permission.WRITE_CONTACTS) != PackageManager.PERMISSION_GRANTED*/) {
+-                    if (activity.shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)/* ||
+-                        activity.shouldShowRequestPermissionRationale(Manifest.permission.WRITE_CONTACTS)*/) {
+-                        AlertDialog.Builder builder = AlertsCreator.createContactsPermissionDialog(activity, param -> {
+-                            askAboutContacts = param != 0;
+-                            if (param == 0) {
+-                                return;
+-                            }
+-                            askForPermissons(false);
+-                        });
+-                        showDialog(permissionDialog = builder.create());
+-                    } else {
+-                        askForPermissons(true);
+-                    }
+-                }
+-            }
+-        }
+-    }
+-
+@@ -1106,72 +1064,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-    @Override
+-    protected void onDialogDismiss(Dialog dialog) {
+-        super.onDialogDismiss(dialog);
+-        if (permissionDialog != null && dialog == permissionDialog && getParentActivity() != null && askAboutContacts) {
+-            askForPermissons(false);
+-        }
+-    }
+-
+-    @TargetApi(Build.VERSION_CODES.M)
+-    private void askForPermissons(boolean alert) {
+-        Activity activity = getParentActivity();
+-        if (activity == null || !UserConfig.getInstance(currentAccount).syncContacts || activity.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED/* && activity.checkSelfPermission(Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED*/) {
+-            return;
+-        }
+-        if (alert && askAboutContacts) {
+-            AlertDialog.Builder builder = AlertsCreator.createContactsPermissionDialog(activity, param -> {
+-                MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askAboutContacts2", false).commit();
+-                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.contactsPermissionBadgeCheck);
+-                askAboutContacts = param != 0;
+-                if (param == 0) {
+-                    return;
+-                }
+-                askForPermissons(false);
+-            });
+-            showDialog(builder.create());
+-            return;
+-        }
+-        permissionRequestTime = SystemClock.elapsedRealtime();
+-        ArrayList<String> permissons = new ArrayList<>();
+-        permissons.add(Manifest.permission.READ_CONTACTS);
+-        permissons.add(Manifest.permission.WRITE_CONTACTS);
+-        permissons.add(Manifest.permission.GET_ACCOUNTS);
+-        String[] items = permissons.toArray(new String[0]);
+-        try {
+-            activity.requestPermissions(items, 1);
+-        } catch (Exception e) {
+-            FileLog.e(e);
+-        }
+-    }
+-
+-    @Override
+-    public void onRequestPermissionsResultFragment(int requestCode, String[] permissions, int[] grantResults) {
+-        if (requestCode == 1) {
+-            for (int a = 0; a < permissions.length; a++) {
+-                if (grantResults.length <= a) {
+-                    continue;
+-                }
+-                if (Manifest.permission.READ_CONTACTS.equals(permissions[a])) {
+-                    if (grantResults[a] == PackageManager.PERMISSION_GRANTED) {
+-                        ContactsController.getInstance(currentAccount).forceImportContacts();
+-                    } else {
+-                        MessagesController.getGlobalNotificationsSettings().edit()
+-                            .putBoolean("askAboutContacts", askAboutContacts = false)
+-                            .putBoolean("askAboutContacts2", false)
+-                            .apply();
+-                        if (SystemClock.elapsedRealtime() - permissionRequestTime < 200) {
+-                            try {
+-                                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+-                                Uri uri = Uri.fromParts("package", ApplicationLoader.applicationContext.getPackageName(), null);
+-                                intent.setData(uri);
+-                                getParentActivity().startActivity(intent);
+-                            } catch (Exception e) {
+-                                FileLog.e(e);
+-                            }
+-                        }
+-                    }
+-                    break;
+-                }
+-            }
+-        }
+-    }
+-
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index c986ae7d..3356627e 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -20 +20,0 @@ import static org.telegram.ui.Components.AlertsCreator.createClearOrDeleteDialog
+-import android.Manifest;
+@@ -26 +25,0 @@ import android.animation.ValueAnimator;
+-import android.annotation.TargetApi;
+@@ -29 +27,0 @@ import android.app.Dialog;
+-import android.app.NotificationManager;
+@@ -32 +29,0 @@ import android.content.DialogInterface;
+-import android.content.Intent;
+@@ -34 +30,0 @@ import android.content.SharedPreferences;
+-import android.content.pm.PackageManager;
+@@ -53 +48,0 @@ import android.graphics.drawable.ShapeDrawable;
+-import android.net.Uri;
+@@ -56 +50,0 @@ import android.os.Bundle;
+-import android.provider.Settings;
+@@ -115 +108,0 @@ import org.telegram.messenger.FileLog;
+-import org.telegram.messenger.FilesMigrationService;
+@@ -134 +126,0 @@ import org.telegram.messenger.Utilities;
+-import org.telegram.messenger.XiaomiUtilities;
+@@ -198 +189,0 @@ import org.telegram.ui.Components.ImageUpdater;
+-import org.telegram.ui.Components.PermissionRequest;
+@@ -528 +518,0 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-    private boolean askingForPermissions;
+@@ -631,2 +620,0 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-    private AlertDialog permissionDialog;
+-    private boolean askAboutContacts = true;
+@@ -643 +630,0 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-    private boolean checkPermission = true;
+@@ -2791 +2777,0 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-            askAboutContacts = MessagesController.getGlobalNotificationsSettings().getBoolean("askAboutContacts", true);
+@@ -2902 +2887,0 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-            accountInstance.getContactsController().checkInviteText();
+@@ -5365,3 +5349,0 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+-            FilesMigrationService.checkBottomSheet(this);
+-        }
+@@ -7048,104 +7029,0 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-        final boolean tosAccepted;
+-        if (!afterSignup) {
+-            tosAccepted = getUserConfig().unacceptedTermsOfService == null;
+-        } else {
+-            tosAccepted = true;
+-        }
+-        final NotificationManager notificationManager = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+-        if (tosAccepted && folderId == 0 && communityId == 0 && checkPermission && !onlySelect && Build.VERSION.SDK_INT >= 23) {
+-            Activity activity = getParentActivity();
+-            if (activity != null) {
+-                checkPermission = false;
+-                boolean hasNotContactsPermission = activity.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED;
+-                boolean hasNotStoragePermission = (Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED;
+-                boolean hasNotNotificationsPermission = Build.VERSION.SDK_INT >= 33 && activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
+-                AndroidUtilities.runOnUIThread(() -> {
+-                    if (getParentActivity() == null) {
+-                        return;
+-                    }
+-                    afterSignup = false;
+-                    if (hasNotNotificationsPermission || hasNotContactsPermission || hasNotStoragePermission) {
+-                        askingForPermissions = true;
+-                        if (hasNotNotificationsPermission && NotificationPermissionDialog.shouldAsk(activity)) {
+-                            PermissionRequest.requestPermission(Manifest.permission.POST_NOTIFICATIONS, granted -> {
+-                                if (!granted) {
+-                                    showDialog(new NotificationPermissionDialog(activity, !PermissionRequest.canAskPermission(Manifest.permission.POST_NOTIFICATIONS), granted2 -> {
+-                                        if (!granted2) return;
+-                                        if (!PermissionRequest.canAskPermission(Manifest.permission.POST_NOTIFICATIONS)) {
+-                                            PermissionRequest.showPermissionSettings(Manifest.permission.POST_NOTIFICATIONS);
+-                                        } else {
+-                                            activity.requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1);
+-                                        }
+-                                    }));
+-                                }
+-                            });
+-                        } else if (hasNotContactsPermission && askAboutContacts && getUserConfig().syncContacts && activity.shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)) {
+-                            AlertDialog.Builder builder = AlertsCreator.createContactsPermissionDialog(activity, param -> {
+-                                askAboutContacts = param != 0;
+-                                MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askAboutContacts", askAboutContacts).apply();
+-                                askForPermissons(false);
+-                            });
+-                            showDialog(permissionDialog = builder.create());
+-                        } else if (hasNotStoragePermission && activity.shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+-                            if (activity instanceof BasePermissionsActivity) {
+-                                BasePermissionsActivity basePermissionsActivity = (BasePermissionsActivity) activity;
+-                                showDialog(permissionDialog = basePermissionsActivity.createPermissionErrorAlert(R.raw.permission_request_folder, getString(R.string.PermissionStorageWithHint)));
+-                            }
+-                        } else {
+-                            askForPermissons(true);
+-                        }
+-                    }
+-                }, afterSignup && (hasNotContactsPermission || hasNotNotificationsPermission) ? 4000 : 0);
+-            }
+-        } else if (!onlySelect && folderId == 0 && communityId == 0 && XiaomiUtilities.isMIUI() && !XiaomiUtilities.isCustomPermissionGranted(XiaomiUtilities.OP_SHOW_WHEN_LOCKED)) {
+-            if (getParentActivity() == null) {
+-                return;
+-            }
+-            if (!MessagesController.getGlobalNotificationsSettings().getBoolean("askedAboutMiuiLockscreen", false)) {
+-                showDialog(new AlertDialog.Builder(getParentActivity())
+-                    .setTopAnimation(R.raw.permission_request_apk, AlertsCreator.PERMISSIONS_REQUEST_TOP_ICON_SIZE, false, getThemedColor(Theme.key_dialogTopBackground))
+-                    .setTopBackgroundColorKey(Theme.key_dialogTopBackground, getResourceProvider())
+-                    .setMessage(getString(R.string.PermissionXiaomiLockscreen))
+-                    .setPositiveButton(getString(R.string.PermissionOpenSettings), (dialog, which) -> {
+-                        Intent intent = XiaomiUtilities.getPermissionManagerIntent();
+-                        if (intent != null) {
+-                            try {
+-                                getParentActivity().startActivity(intent);
+-                            } catch (Exception x) {
+-                                try {
+-                                    intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+-                                    intent.setData(Uri.parse("package:" + ApplicationLoader.applicationContext.getPackageName()));
+-                                    getParentActivity().startActivity(intent);
+-                                } catch (Exception xx) {
+-                                    FileLog.e(xx);
+-                                }
+-                            }
+-                        }
+-                    })
+-                    .setNegativeButton(getString(R.string.ContactsPermissionAlertNotNow), (dialog, which) -> MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askedAboutMiuiLockscreen", true).commit())
+-                    .create());
+-            }
+-        } else if (folderId == 0 && communityId == 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !notificationManager.canUseFullScreenIntent()) {
+-            if (getParentActivity() == null) {
+-                return;
+-            }
+-            if (!MessagesController.getGlobalNotificationsSettings().getBoolean("askedAboutFSILockscreen", false)) {
+-                showDialog(new AlertDialog.Builder(getParentActivity())
+-                    .setTopAnimation(R.raw.permission_request_apk, AlertsCreator.PERMISSIONS_REQUEST_TOP_ICON_SIZE, false, getThemedColor(Theme.key_dialogTopBackground))
+-                    .setTopBackgroundColorKey(Theme.key_dialogTopBackground, getResourceProvider())
+-                    .setMessage(getString(R.string.PermissionFSILockscreen))
+-                    .setPositiveButton(getString(R.string.PermissionOpenSettings), (dialog, which) -> {
+-                        Intent intent = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+-                        intent.setData(Uri.parse("package:" + ApplicationLoader.applicationContext.getPackageName()));
+-                        if (intent != null) {
+-                            try {
+-                                getParentActivity().startActivity(intent);
+-                            } catch (Exception x) {
+-                                FileLog.e(x);
+-                            }
+-                        }
+-                    })
+-                    .setNegativeButton(getString(R.string.ContactsPermissionAlertNotNow), (dialog, which) -> MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askedAboutFSILockscreen", true).commit())
+-                    .create());
+-            }
+-        }
+@@ -9002,0 +8881 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
++                afterSignup = false;
+@@ -10508,71 +10386,0 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-    @TargetApi(Build.VERSION_CODES.M)
+-    private void askForPermissons(boolean alert) {
+-        Activity activity = getParentActivity();
+-        if (activity == null) {
+-            return;
+-        }
+-        ArrayList<String> permissons = new ArrayList<>();
+-        if (folderId == 0 && communityId == 0 && Build.VERSION.SDK_INT >= 33 && NotificationPermissionDialog.shouldAsk(activity)) {
+-            if (alert) {
+-                showDialog(new NotificationPermissionDialog(activity, !PermissionRequest.canAskPermission(Manifest.permission.POST_NOTIFICATIONS), granted2 -> {
+-                    if (!granted2) return;
+-                    if (!PermissionRequest.canAskPermission(Manifest.permission.POST_NOTIFICATIONS)) {
+-                        PermissionRequest.showPermissionSettings(Manifest.permission.POST_NOTIFICATIONS);
+-                    } else {
+-                        activity.requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1);
+-                    }
+-                }));
+-                return;
+-            }
+-            permissons.add(Manifest.permission.POST_NOTIFICATIONS);
+-        }
+-        if (getUserConfig().syncContacts && askAboutContacts && activity.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+-            if (alert) {
+-                AlertDialog.Builder builder = AlertsCreator.createContactsPermissionDialog(activity, param -> {
+-                    askAboutContacts = param != 0;
+-                    MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askAboutContacts", askAboutContacts).commit();
+-                    askForPermissons(false);
+-                });
+-                showDialog(permissionDialog = builder.create());
+-                return;
+-            }
+-            permissons.add(Manifest.permission.READ_CONTACTS);
+-            permissons.add(Manifest.permission.WRITE_CONTACTS);
+-            permissons.add(Manifest.permission.GET_ACCOUNTS);
+-        }
+-        if (Build.VERSION.SDK_INT >= 33) {
+-            if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) {
+-                permissons.add(Manifest.permission.READ_MEDIA_IMAGES);
+-            }
+-            if (activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) {
+-                permissons.add(Manifest.permission.READ_MEDIA_VIDEO);
+-            }
+-            if (activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+-                permissons.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+-            }
+-        } else if ((Build.VERSION.SDK_INT <= 28 || BuildVars.NO_SCOPED_STORAGE) && activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+-            permissons.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+-            permissons.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+-        }
+-        if (permissons.isEmpty()) {
+-            if (askingForPermissions) {
+-                askingForPermissions = false;
+-                showFiltersHint();
+-            }
+-            return;
+-        }
+-        String[] items = permissons.toArray(new String[0]);
+-        try {
+-            activity.requestPermissions(items, 1);
+-        } catch (Exception ignore) {
+-        }
+-    }
+-
+-    @Override
+-    protected void onDialogDismiss(Dialog dialog) {
+-        super.onDialogDismiss(dialog);
+-        if (folderId == 0 && communityId == 0 && permissionDialog != null && dialog == permissionDialog && getParentActivity() != null) {
+-            askForPermissons(false);
+-        }
+-    }
+-
+@@ -10587,49 +10394,0 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-    @Override
+-    public void onRequestPermissionsResultFragment(int requestCode, String[] permissions, int[] grantResults) {
+-        if (requestCode == 1) {
+-            for (int a = 0; a < permissions.length; a++) {
+-                if (grantResults.length <= a) {
+-                    continue;
+-                }
+-                switch (permissions[a]) {
+-                    case Manifest.permission.POST_NOTIFICATIONS:
+-                        if (grantResults[a] == PackageManager.PERMISSION_GRANTED) {
+-                            NotificationsController.getInstance(currentAccount).showNotifications();
+-                        } else {
+-                            NotificationPermissionDialog.askLater();
+-                        }
+-                        break;
+-                    case Manifest.permission.READ_CONTACTS:
+-                        if (grantResults[a] == PackageManager.PERMISSION_GRANTED) {
+-                            AndroidUtilities.runOnUIThread(() -> getNotificationCenter().postNotificationName(NotificationCenter.forceImportContactsStart));
+-                            getContactsController().forceImportContacts();
+-                        } else {
+-                            MessagesController.getGlobalNotificationsSettings().edit().putBoolean("askAboutContacts", askAboutContacts = false).commit();
+-                        }
+-                        break;
+-                    case Manifest.permission.WRITE_EXTERNAL_STORAGE:
+-                        if (grantResults[a] == PackageManager.PERMISSION_GRANTED) {
+-                            ImageLoader.getInstance().checkMediaPaths();
+-                        }
+-                        break;
+-                }
+-            }
+-            if (askingForPermissions) {
+-                askingForPermissions = false;
+-                showFiltersHint();
+-            }
+-        } else if (requestCode == 4) {
+-            boolean allGranted = true;
+-            for (int a = 0; a < grantResults.length; a++) {
+-                if (grantResults[a] != PackageManager.PERMISSION_GRANTED) {
+-                    allGranted = false;
+-                    break;
+-                }
+-            }
+-            if (allGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && FilesMigrationService.filesMigrationBottomSheet != null) {
+-                FilesMigrationService.filesMigrationBottomSheet.migrateOldFolder();
+-            }
+-
+-        }
+-    }
+-
+@@ -11103 +10862 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+-        if (askingForPermissions || !getMessagesController().dialogFiltersLoaded || !getMessagesController().showFiltersTooltip || filterTabsView == null || !getMessagesController().getDialogFilters().isEmpty() || isPaused || !getUserConfig().filtersLoaded || inPreviewMode) {
++        if (!getMessagesController().dialogFiltersLoaded || !getMessagesController().showFiltersTooltip || filterTabsView == null || !getMessagesController().getDialogFilters().isEmpty() || isPaused || !getUserConfig().filtersLoaded || inPreviewMode) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
+index 9f8f0977..e48fe5aa 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -76 +76,0 @@ import org.telegram.ui.ActionBar.ThemeBind;
+-import org.telegram.ui.ActionBar.ThemeColors;
+@@ -388 +388 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
+-            presentFragment(new LoginActivity().setIntroView(frameContainerView, startMessagingButton), true);
++            presentFragment(new ElsewireEmailActivity(), true);
+@@ -417 +417 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
+-                            presentFragment(new LoginActivity().setIntroView(frameContainerView, startMessagingButton), true);
++                            presentFragment(new ElsewireEmailActivity(), true);
+@@ -795 +795,7 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
+-            loadTexture(R.drawable.intro_tg_plane, 21);
++            loadTexture(v -> {
++                Drawable symbol = getParentActivity().getDrawable(R.drawable.intro_tg_plane);
++                Bitmap mark = Bitmap.createBitmap(dp(104), dp(60), Bitmap.Config.ARGB_8888);
++                symbol.setBounds(0, 0, mark.getWidth(), mark.getHeight());
++                symbol.draw(new Canvas(mark));
++                return mark;
++            }, 21);
+@@ -798 +804 @@ public class IntroActivity extends BaseFragment implements NotificationCenter.No
+-                paint.setColor(ThemeColors.TELEGRAM_COLOR); // It's logo color, it should not be colored by the theme
++                paint.setColor(0xFFDEFF00);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+index 52638cf0..0f347418 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -119 +119,0 @@ import org.telegram.messenger.FileLog;
+-import org.telegram.messenger.FingerprintController;
+@@ -697,12 +696,0 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+-            FingerprintController.checkKeyReady();
+-        }
+-
+-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+-            ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+-            if (am.isBackgroundRestricted() && System.currentTimeMillis() - SharedConfig.BackgroundActivityPrefs.getLastCheckedBackgroundActivity() >= 86400000L && SharedConfig.BackgroundActivityPrefs.getDismissedCount() < 3) {
+-                AlertsCreator.createBackgroundActivityDialog(this).show();
+-                SharedConfig.BackgroundActivityPrefs.setLastCheckedBackgroundActivity(System.currentTimeMillis());
+-            }
+-        }
+-
+@@ -1123 +1111 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+-            return new LoginActivity();
++            return new ElsewireEmailActivity();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
+index 49bf8215..6d37a7a3 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -37 +38 @@ public class LauncherIconController {
+-        DEFAULT("DefaultIcon", R.drawable.icon_background_sa, R.mipmap.icon_foreground_sa, R.string.AppIconDefault),
++        DEFAULT("DefaultIcon", R.drawable.icon_background_sa, R.mipmap.icon_foreground, R.string.AppIconDefault),
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
+index 55e46503..05795773 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -1294 +1294,0 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+-                mailer.putExtra(Intent.EXTRA_EMAIL, new String[]{banned ? "recover@telegram.org" : "login@stel.com"});
+@@ -1297 +1297 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+-                    mailer.putExtra(Intent.EXTRA_TEXT, "I'm trying to use my mobile phone number: " + phoneNumber + "\nBut Telegram says it's banned. Please help.\n\nApp version: " + version + "\nOS version: SDK " + Build.VERSION.SDK_INT + "\nDevice Name: " + Build.MANUFACTURER + Build.MODEL + "\nLocale: " + Locale.getDefault());
++                    mailer.putExtra(Intent.EXTRA_TEXT, "I'm trying to use my mobile phone number: " + phoneNumber + "\nThe app says it is banned. Please help.\n\nApp version: " + version + "\nOS version: SDK " + Build.VERSION.SDK_INT + "\nDevice Name: " + Build.MANUFACTURER + Build.MODEL + "\nLocale: " + Locale.getDefault());
+@@ -1300 +1300 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+-                    mailer.putExtra(Intent.EXTRA_TEXT, "I'm trying to use my mobile phone number: " + phoneNumber + "\nBut Telegram says it's invalid. Please help.\n\nApp version: " + version + "\nOS version: SDK " + Build.VERSION.SDK_INT + "\nDevice Name: " + Build.MANUFACTURER + Build.MODEL + "\nLocale: " + Locale.getDefault());
++                    mailer.putExtra(Intent.EXTRA_TEXT, "I'm trying to use my mobile phone number: " + phoneNumber + "\nThe app says it is invalid. Please help.\n\nApp version: " + version + "\nOS version: SDK " + Build.VERSION.SDK_INT + "\nDevice Name: " + Build.MANUFACTURER + Build.MODEL + "\nLocale: " + Locale.getDefault());
+@@ -4217 +4216,0 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+-                                        mailer.putExtra(Intent.EXTRA_EMAIL, new String[]{"sms@telegram.org"});
+@@ -10246 +10244,0 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+-                                mailer.putExtra(Intent.EXTRA_EMAIL, new String[]{"sms@telegram.org"});
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
+index 89793ffd..ca77356d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -149 +150 @@ public class LogoutActivity extends BaseFragment {
+-                    presentFragment(new LoginActivity(availableAccount));
++                    presentFragment(new ElsewireEmailActivity(availableAccount));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+index ff1bbd63..ae5202e8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -716 +717 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+-                    presentFragment(new LoginActivity(availableAccount));
++                    presentFragment(new ElsewireEmailActivity(availableAccount));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java
+index feb76488..4bd4fa94 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewContactBottomSheet.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -959 +960 @@ public class NewContactBottomSheet extends BottomSheet implements AdapterView.On
+-                    intent.putExtra("sms_body", LocaleController.formatString(R.string.InviteText2, "https://telegram.org/dl"));
++                    intent.putExtra("sms_body", ContactsController.getInstance(currentAccount).getInviteText(1));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 9c844fe9..d65ecb4d 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -15453 +15454 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-                            f.presentFragment(new LoginActivity(freeAccount));
++                            f.presentFragment(new ElsewireEmailActivity(freeAccount));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java
+index b24af063..4ec5a394 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -761 +762 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
+-        session.app_name = "Telegram Android";
++        session.app_name = "Elsewire Android";
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ThemePreviewActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ThemePreviewActivity.java
+index 1184c8b7..ca3cc4a6 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ThemePreviewActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ThemePreviewActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -1063 +1064 @@ public class ThemePreviewActivity extends BaseFragment implements DownloadContro
+-            actionBar2.setTitle("Telegram Beta Chat");
++            actionBar2.setTitle("Elsewire Beta Chat");
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java
+index 3985d89a..341ba803 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -488 +489 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
+-                presentFragment(new LoginActivity(availableAccount));
++                presentFragment(new ElsewireEmailActivity(availableAccount));
+diff --git a/TMessagesProj/src/main/res/drawable/icon_plane.xml b/TMessagesProj/src/main/res/drawable/icon_plane.xml
+index 8afd524e..403d2759 100644
+--- a/TMessagesProj/src/main/res/drawable/icon_plane.xml
++++ b/TMessagesProj/src/main/res/drawable/icon_plane.xml
+@@ -0,0 +1 @@
++<?xml version="1.0" encoding="utf-8"?>
+@@ -2,10 +3,6 @@
+-    android:width="90dp"
+-    android:height="90dp"
+-    android:viewportWidth="90"
+-    android:viewportHeight="90">
+-  <path
+-      android:pathData="M30.3652 44.5699C38.1874 41.1615 43.4013 38.9115 46.0124 37.8254C53.4624 34.7226 55.0096 34.1838 56.0179 34.1671C56.2402 34.1643 56.7374 34.2171 57.0596 34.4782C57.329 34.7004 57.404 34.9976 57.4402 35.206C57.4763 35.4143 57.5207 35.8921 57.4846 36.2643C57.0818 40.5088 55.3346 50.8143 54.4457 55.5699C54.0707 57.581 53.329 58.256 52.6124 58.3227C51.054 58.4643 49.8707 57.2921 48.3624 56.3004C46.0013 54.7532 44.6679 53.7865 42.3763 52.2754C39.7263 50.5282 41.4429 49.5699 42.954 48.0004C43.3485 47.5893 50.2124 41.3393 50.3457 40.7726C50.3624 40.7004 50.3763 40.4365 50.2207 40.2977C50.0624 40.1588 49.8318 40.206 49.6652 40.2449C49.429 40.2977 45.6568 42.7921 38.3485 47.731C37.279 48.4671 36.3068 48.8254 35.4402 48.806C34.4818 48.7865 32.6374 48.2643 31.2679 47.8171C29.5874 47.2726 28.5013 46.9893 28.6179 46.0615C28.679 45.5782 29.2624 45.081 30.3652 44.5699Z"
+-      android:strokeWidth="1"
+-      android:fillColor="#FFFFFF"
+-      android:fillType="evenOdd"
+-      android:strokeColor="#00000000"/>
++    android:width="90dp" android:height="90dp"
++    android:viewportWidth="512" android:viewportHeight="512">
++    <group android:translateX="129.0000" android:translateY="183.0926"
++        android:scaleX="0.783951" android:scaleY="0.783951">
++        <path android:fillType="nonZero" android:fillColor="#FFFFFF" android:pathData="M 74 0 L 192 0 L 176 36 L 88 36 L 77 56 L 133 56 L 116 88 L 60 88 L 49 108 L 114 108 L 176 52 L 226 52 L 222 102 L 278 20 L 324 20 L 228 162 L 187 162 L 186 98 L 86 186 L 67 136 L 0 136 Z" />
++    </group>
+diff --git a/TMessagesProj/src/main/res/drawable/telegram_logo_2.xml b/TMessagesProj/src/main/res/drawable/telegram_logo_2.xml
+index 7325c01c..4d228e1e 100644
+--- a/TMessagesProj/src/main/res/drawable/telegram_logo_2.xml
++++ b/TMessagesProj/src/main/res/drawable/telegram_logo_2.xml
+@@ -1,2 +1,23 @@
+-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:height="20.408922dp" android:viewportHeight="61" android:viewportWidth="269" android:width="90dp">
+-    <path android:fillColor="#FFFFFFFF" android:fillType="nonZero" android:pathData="M49.13,13.66C51.65,13.66 53.88,14.07 55.84,14.9C57.8,15.74 59.44,16.89 60.76,18.36C62.09,19.83 63.09,21.56 63.77,23.57C64.45,25.57 64.79,27.74 64.79,30.08L64.79,30.85C64.75,31.11 64.73,31.34 64.73,31.55C64.69,31.77 64.66,32 64.66,32.26L41.08,32.26C41.25,33.54 41.6,34.63 42.13,35.55C42.67,36.47 43.33,37.23 44.11,37.85C44.9,38.47 45.77,38.92 46.7,39.19C47.64,39.47 48.6,39.61 49.58,39.61C51.5,39.61 53.08,39.17 54.34,38.3C55.6,37.42 56.59,36.33 57.31,35.01L64.28,38.46C62.83,41.01 60.88,43.08 58.43,44.66C55.98,46.23 52.99,47.02 49.45,47.02C47.07,47.02 44.86,46.61 42.84,45.78C40.81,44.95 39.05,43.78 37.56,42.29C36.07,40.8 34.91,39.04 34.08,37.02C33.25,35 32.83,32.77 32.83,30.34C32.83,28.08 33.24,25.94 34.05,23.92C34.86,21.89 35.99,20.12 37.44,18.61C38.88,17.1 40.6,15.9 42.58,15C44.56,14.11 46.75,13.66 49.13,13.66ZM34.73,0.24L34.73,8.42L21.95,8.42L21.95,46L13.32,46L13.32,8.42L0.53,8.42L0.53,0.24L34.73,0.24ZM49.13,20.5C47.34,20.5 45.77,21.01 44.4,22.03C43.04,23.05 42.08,24.48 41.53,26.31L56.67,26.31C56.63,25.76 56.45,25.14 56.13,24.46C55.81,23.78 55.34,23.14 54.72,22.54C54.11,21.95 53.34,21.46 52.42,21.07C51.51,20.69 50.41,20.5 49.13,20.5ZM70.05,46L70.05,0.24L78.43,0.24L78.43,46L70.05,46ZM115.24,38.46C113.79,41.01 111.84,43.08 109.39,44.66C106.94,46.23 103.95,47.02 100.41,47.02C98.03,47.02 95.82,46.61 93.8,45.78C91.78,44.95 90.02,43.78 88.53,42.29C87.03,40.8 85.87,39.04 85.04,37.02C84.21,35 83.8,32.77 83.8,30.34C83.8,28.08 84.2,25.94 85.01,23.92C85.82,21.89 86.95,20.12 88.4,18.61C89.85,17.1 91.56,15.9 93.54,15C95.52,14.11 97.71,13.66 100.09,13.66C102.61,13.66 104.85,14.07 106.81,14.9C108.77,15.74 110.41,16.89 111.73,18.36C113.05,19.83 114.05,21.56 114.73,23.57C115.41,25.57 115.75,27.74 115.75,30.08C115.75,30.38 115.75,30.64 115.75,30.85C115.71,31.11 115.69,31.34 115.69,31.55C115.65,31.77 115.63,32 115.63,32.26L92.04,32.26C92.21,33.54 92.56,34.63 93.1,35.55C93.63,36.47 94.29,37.23 95.08,37.85C95.87,38.47 96.73,38.92 97.67,39.19C98.6,39.47 99.56,39.61 100.54,39.61C102.46,39.61 104.05,39.17 105.3,38.3C106.56,37.42 107.55,36.33 108.28,35.01L115.24,38.46ZM107.64,26.31C107.59,25.76 107.41,25.14 107.09,24.46C106.77,23.78 106.31,23.14 105.69,22.54C105.07,21.95 104.3,21.46 103.39,21.07C102.47,20.69 101.37,20.5 100.09,20.5C98.31,20.5 96.73,21.01 95.37,22.03C94,23.05 93.04,24.48 92.49,26.31L107.64,26.31ZM135.57,60.83C133.35,60.83 131.38,60.54 129.66,59.97C127.93,59.39 126.43,58.64 125.15,57.73C123.87,56.81 122.81,55.8 121.95,54.69C121.1,53.58 120.48,52.48 120.1,51.37L128.09,48.17C128.69,49.83 129.67,51.12 131.03,52.04C132.39,52.96 133.91,53.41 135.57,53.41C138.21,53.41 140.3,52.59 141.83,50.95C143.37,49.31 144.13,47.02 144.13,44.08L144.13,41.91L143.62,41.91C142.64,43.27 141.35,44.35 139.76,45.14C138.16,45.93 136.27,46.32 134.1,46.32C132.22,46.32 130.4,45.94 128.63,45.17C126.87,44.4 125.3,43.3 123.94,41.88C122.57,40.45 121.46,38.73 120.61,36.73C119.76,34.73 119.33,32.49 119.33,30.02C119.33,27.55 119.76,25.3 120.61,23.28C121.46,21.25 122.57,19.53 123.94,18.1C125.3,16.67 126.87,15.58 128.63,14.81C130.4,14.04 132.22,13.66 134.1,13.66C136.27,13.66 138.16,14.05 139.76,14.84C141.35,15.63 142.64,16.7 143.62,18.07L144.13,18.07L144.13,14.68L152.12,14.68L152.12,43.76C152.12,46.4 151.72,48.78 150.91,50.89C150.1,53 148.97,54.79 147.52,56.26C146.07,57.73 144.34,58.86 142.31,59.65C140.29,60.43 138.04,60.83 135.57,60.83ZM135.89,38.78C136.91,38.78 137.92,38.59 138.92,38.2C139.93,37.82 140.81,37.25 141.58,36.51C142.34,35.76 142.96,34.85 143.43,33.76C143.9,32.67 144.13,31.43 144.13,30.02C144.13,28.61 143.9,27.36 143.43,26.25C142.96,25.14 142.34,24.22 141.58,23.47C140.81,22.72 139.93,22.16 138.92,21.78C137.92,21.39 136.91,21.2 135.89,21.2C134.87,21.2 133.86,21.39 132.88,21.78C131.9,22.16 131.03,22.73 130.26,23.5C129.5,24.27 128.88,25.2 128.41,26.28C127.94,27.37 127.71,28.61 127.71,30.02C127.71,31.43 127.94,32.67 128.41,33.76C128.88,34.85 129.5,35.76 130.26,36.51C131.03,37.25 131.9,37.82 132.88,38.2C133.86,38.59 134.87,38.78 135.89,38.78ZM159.28,14.68L167.14,14.68L167.14,19.03L167.65,19.03C168.04,18.26 168.55,17.56 169.19,16.92C169.83,16.28 170.54,15.72 171.33,15.26C172.12,14.79 172.97,14.43 173.89,14.17C174.8,13.91 175.71,13.79 176.6,13.79C177.71,13.79 178.66,13.89 179.45,14.11C180.24,14.32 180.91,14.6 181.46,14.94L179.22,22.54C178.71,22.29 178.15,22.08 177.53,21.94C176.91,21.79 176.16,21.71 175.26,21.71C174.11,21.71 173.07,21.94 172.13,22.38C171.19,22.83 170.39,23.46 169.73,24.27C169.07,25.08 168.56,26.03 168.2,27.11C167.84,28.2 167.65,29.38 167.65,30.66L167.65,46L159.28,46L159.28,14.68ZM204.6,42.68L204.09,42.68C203.11,43.87 201.92,44.89 200.54,45.74C199.16,46.6 197.38,47.02 195.2,47.02C193.58,47.02 192.06,46.76 190.63,46.22C189.21,45.69 187.96,44.96 186.89,44.02C185.83,43.08 185,41.95 184.4,40.63C183.8,39.31 183.51,37.86 183.51,36.28C183.51,34.67 183.83,33.21 184.46,31.91C185.1,30.61 186,29.49 187.15,28.55C188.3,27.61 189.65,26.9 191.21,26.41C192.76,25.92 194.46,25.67 196.29,25.67C198.33,25.67 200.02,25.83 201.34,26.15C202.66,26.47 203.75,26.8 204.6,27.14L204.6,26.19C204.6,24.52 203.94,23.15 202.62,22.06C201.3,20.98 199.66,20.43 197.7,20.43C194.8,20.43 192.35,21.65 190.35,24.08L184.27,19.92C187.6,15.75 192.13,13.66 197.89,13.66C202.75,13.66 206.45,14.8 209.01,17.08C211.57,19.36 212.84,22.73 212.84,27.21L212.84,46L204.6,46L204.6,42.68ZM204.6,33.28C203.62,32.81 202.61,32.44 201.56,32.16C200.52,31.89 199.38,31.75 198.14,31.75C196.14,31.75 194.6,32.18 193.51,33.06C192.42,33.93 191.88,35.01 191.88,36.28C191.88,37.56 192.4,38.59 193.45,39.35C194.49,40.12 195.69,40.5 197.06,40.5C198.16,40.5 199.19,40.3 200.12,39.9C201.06,39.49 201.86,38.96 202.52,38.3C203.18,37.64 203.69,36.87 204.06,36C204.42,35.12 204.6,34.22 204.6,33.28ZM219.49,14.68L227.35,14.68L227.35,18.77L227.86,18.77C228.84,17.24 230.18,16 231.86,15.06C233.54,14.13 235.41,13.66 237.45,13.66C239.84,13.66 241.84,14.21 243.46,15.32C245.08,16.43 246.23,17.79 246.91,19.41C247.89,17.83 249.28,16.48 251.07,15.35C252.86,14.22 255.03,13.66 257.59,13.66C259.5,13.66 261.16,13.97 262.57,14.58C263.98,15.2 265.14,16.07 266.05,17.17C266.97,18.28 267.66,19.61 268.13,21.17C268.6,22.72 268.83,24.42 268.83,26.25L268.83,46L260.46,46L260.46,27.78C260.46,23.52 258.71,21.39 255.22,21.39C254.11,21.39 253.13,21.64 252.28,22.13C251.43,22.62 250.71,23.28 250.14,24.11C249.56,24.94 249.12,25.93 248.8,27.08C248.48,28.23 248.32,29.47 248.32,30.79L248.32,46L239.94,46L239.94,27.78C239.94,23.52 238.11,21.39 234.45,21.39C233.38,21.39 232.44,21.64 231.64,22.13C230.83,22.62 230.14,23.28 229.59,24.11C229.04,24.94 228.61,25.93 228.31,27.08C228.01,28.23 227.86,29.47 227.86,30.79L227.86,46L219.49,46L219.49,14.68Z" android:strokeColor="#00000000" android:strokeWidth="1"/>
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Elsewire wordmark. Keep the upstream title bounds and theme tint. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="90dp" android:height="20.408922dp"
++    android:viewportWidth="546" android:viewportHeight="125">
++    <group android:translateX="-314" android:translateY="-18.5">
++        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
++            android:pathData="M 358 31 L 414 31 L 404.76 52 L 373.76 52 L 366.72 68 L 391.72 68 L 383.36 87 L 358.36 87 L 349.12 108 L 380.12 108 L 370 131 L 314 131 Z" />
++        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
++            android:pathData="M 420 31 L 445 31 L 411.12 108 L 438.12 108 L 428 131 L 376 131 Z" />
++        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
++            android:pathData="M 522.92 63 L 498.92 63 L 502.88 54 Q 505.08 49 499.58 49 Q 494.08 49 491.88 54 L 488.8 61 Q 487.04 65 491.72 68 L 505.2 76 Q 515.56 82 509.4 96 L 502.8 111 Q 493.56 132 471.56 132 L 453.56 132 Q 432.56 132 440.92 113 L 448.84 95 L 472.84 95 L 467.12 108 Q 464.92 113 470.92 113 Q 476.92 113 479.12 108 L 482.2 101 Q 483.96 97 480.28 94 L 466.24 85 Q 456.88 79 462.6 66 L 469.2 51 Q 478.44 30 499.44 30 L 517.44 30 Q 537.44 30 529.08 49 Z" />
++        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
++            android:pathData="M 544 31 L 600 31 L 590.76 52 L 559.76 52 L 552.72 68 L 577.72 68 L 569.36 87 L 544.36 87 L 535.12 108 L 566.12 108 L 556 131 L 500 131 Z" />
++        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
++            android:pathData="M 604 31 L 629 31 L 612.56 82 L 643 31 L 660 31 L 646.56 82 L 674 31 L 699 31 L 639 131 L 615 131 L 627.3 86 L 600 131 L 576 131 Z" />
++        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
++            android:pathData="M 703 31 L 728 31 L 684 131 L 659 131 Z" />
++        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
++            android:pathData="M 734 31 L 774 31 Q 796 31 786.76 52 L 778.4 71 Q 771.8 86 756.6 91 L 755 131 L 728 131 L 731.28 94 L 715 131 L 690 131 Z M 750.2 51 L 739.64 75 L 744.64 75 Q 751.64 75 754.72 68 L 759.12 58 Q 762.2 51 755.2 51 Z" />
++        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
++            android:pathData="M 804 31 L 860 31 L 850.76 52 L 819.76 52 L 812.72 68 L 837.72 68 L 829.36 87 L 804.36 87 L 795.12 108 L 826.12 108 L 816 131 L 760 131 Z" />
++    </group>
+diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
+index da8c1b75..c15b1f01 100644
+--- a/TMessagesProj/src/main/res/values/strings.xml
++++ b/TMessagesProj/src/main/res/values/strings.xml
+@@ -12177,0 +12178,26 @@
++
++    <!-- Elsewire email authentication, added 2026-12-16. -->
++    <string name="ElsewireCheckEmail">Check your email</string>
++    <string name="ElsewireSignIn">Sign in</string>
++    <string name="ElsewireServerHelp">Enter the address of your Elsewire server and your email. Only use a server you trust. Its operator can read messages stored on the server.</string>
++    <string name="ElsewireCodeSent">Enter the six-digit code sent to %1$s\n%2$s</string>
++    <string name="ElsewirePasswordFor">Use your password for %1$s\n%2$s</string>
++    <string name="ElsewireServerAddress">Server address</string>
++    <string name="ElsewireEmail">Email</string>
++    <string name="ElsewireDisplayName">Display name</string>
++    <string name="ElsewireNewPassword">Password (12–128 characters)</string>
++    <string name="ElsewireSendCode">Send code</string>
++    <string name="ElsewireCreateAccount">Create account</string>
++    <string name="ElsewireUsePassword">Sign in with password</string>
++    <string name="ElsewireInvalidServer">Enter the HTTPS address of your server.</string>
++    <string name="ElsewireInvalidEmail">Check your email address.</string>
++    <string name="ElsewireEnterCode">Enter your six-digit email code.</string>
++    <string name="ElsewireInvalidFields">Check the fields and try again.</string>
++    <string name="ElsewireInvalidCode">The code is incorrect or expired.</string>
++    <string name="ElsewireInvalidCredentials">Check your email and password.</string>
++    <string name="ElsewireAccountExists">Use your password to sign in.</string>
++    <string name="ElsewireRateLimited">Please wait before trying again.</string>
++    <string name="ElsewireInvalidDetails">Check your details. Use a 3–32 character username starting with a letter and a 12–128 character password.</string>
++    <string name="ElsewireStorageError">Unlock your device and check free storage.</string>
++    <string name="ElsewireConnectionError">Could not connect. Check the server address and retry.</string>
++    <string name="ElsewireAccountError">Could not open this account.</string>
+diff --git a/TMessagesProj_AppStandalone/build.gradle b/TMessagesProj_AppStandalone/build.gradle
+index 1d54701d..88d3ce80 100644
+--- a/TMessagesProj_AppStandalone/build.gradle
++++ b/TMessagesProj_AppStandalone/build.gradle
+@@ -30 +30 @@ android {
+-    defaultConfig.applicationId = APP_PACKAGE
++    defaultConfig.applicationId = "org.elsewire.android"
+@@ -49,15 +48,0 @@ android {
+-    signingConfigs {
+-        debug {
+-            storeFile file("../TMessagesProj/config/release.keystore")
+-            storePassword RELEASE_STORE_PASSWORD
+-            keyAlias RELEASE_KEY_ALIAS
+-            keyPassword RELEASE_KEY_PASSWORD
+-        }
+-
+-        release {
+-            storeFile file("../TMessagesProj/config/release.keystore")
+-            storePassword RELEASE_STORE_PASSWORD
+-            keyAlias RELEASE_KEY_ALIAS
+-            keyPassword RELEASE_KEY_PASSWORD
+-        }
+-    }
+@@ -75 +59,0 @@ android {
+-            signingConfig signingConfigs.debug
+@@ -86 +69,0 @@ android {
+-            signingConfig signingConfigs.release
+@@ -108 +91 @@ android {
+-                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
++                abiFilters "arm64-v8a", "x86_64"
+@@ -119 +102 @@ android {
+-        minSdk 23
++        minSdk 26
+@@ -151,2 +133,0 @@ telegramApp {
+-
+-apply plugin: 'com.google.gms.google-services'
+diff --git a/TMessagesProj_AppStandalone/src/main/AndroidManifest.xml b/TMessagesProj_AppStandalone/src/main/AndroidManifest.xml
+index 79135bfa..54097e3a 100644
+--- a/TMessagesProj_AppStandalone/src/main/AndroidManifest.xml
++++ b/TMessagesProj_AppStandalone/src/main/AndroidManifest.xml
+@@ -6 +6,7 @@
+-    <application android:name="org.telegram.messenger.ApplicationLoaderImpl" tools:replace="name">
++    <application android:name="org.telegram.messenger.ApplicationLoaderImpl" android:allowBackup="false"
++        android:fullBackupContent="false"
++        android:dataExtractionRules="@xml/elsewire_extraction_rules"
++        tools:remove="android:backupAgent"
++        tools:replace="android:name,android:allowBackup">
++        <provider android:name="com.google.firebase.provider.FirebaseInitProvider"
++            android:authorities="${applicationId}.firebaseinitprovider" tools:node="remove" />
+diff --git a/TMessagesProj_AppStandalone/src/main/res/mipmap-anydpi-v26/ic_launcher_sa.xml b/TMessagesProj_AppStandalone/src/main/res/mipmap-anydpi-v26/ic_launcher_sa.xml
+index d3526773..e9cb9a5d 100644
+--- a/TMessagesProj_AppStandalone/src/main/res/mipmap-anydpi-v26/ic_launcher_sa.xml
++++ b/TMessagesProj_AppStandalone/src/main/res/mipmap-anydpi-v26/ic_launcher_sa.xml
+@@ -3,4 +3,4 @@
+-    <background android:drawable="@drawable/icon_background_sa" />
+-    <foreground android:drawable="@mipmap/icon_foreground_sa" />
+-    <monochrome android:drawable="@drawable/icon_plane" />
+-</adaptive-icon>
+\ No newline at end of file
++    <background android:drawable="@color/elsewire_launcher_background" />
++    <foreground android:drawable="@drawable/elsewire_mark" />
++    <monochrome android:drawable="@drawable/elsewire_mark" />
++</adaptive-icon>
+diff --git a/TMessagesProj_AppStandalone/src/main/res/values/strings.xml b/TMessagesProj_AppStandalone/src/main/res/values/strings.xml
+index bd346047..19bd2c0d 100644
+--- a/TMessagesProj_AppStandalone/src/main/res/values/strings.xml
++++ b/TMessagesProj_AppStandalone/src/main/res/values/strings.xml
+@@ -1,0 +2 @@
++<!-- Modified for Elsewire on 2026-12-16. -->
+@@ -5,2 +6,2 @@
+-    <string name="SmsJobsPremiumHintTitle">Premium Subscription **for free**</string>
+-    <string name="SmsJobsPremiumHintMessage">Help Telegram send SMS codes and get a free premium subscription.</string>
++    <string name="SmsJobsPremiumHintTitle">SMS rewards unavailable in this build.</string>
++    <string name="SmsJobsPremiumHintMessage">SMS rewards unavailable in this build.</string>
+@@ -10,8 +11,8 @@
+-    <string name="SmsSubscribeTitle">Premium for Free</string>
+-    <string name="SmsSubscribeMessage">You are one of **0.01%** users eligible to take part in Telegram\'s **Premium for SMS** initiative!</string>
+-    <string name="SmsSubscribeFeature1Title">Help Send Login SMS</string>
+-    <string name="SmsSubscribeFeature1Message_other">Let Telegram use your phone to send %d login SMS per month.</string>
+-    <string name="SmsSubscribeFeature2Title">Get Telegram Premium</string>
+-    <string name="SmsSubscribeFeature2Message">Receive 1-month **Premium subscription** each month.</string>
+-    <string name="SmsSubscribeFeature3Title">Share Premium with Friends</string>
+-    <string name="SmsSubscribeFeature3Message">Send gift links granting Telegram subscriptions to your friends.</string>
++    <string name="SmsSubscribeTitle">SMS rewards unavailable in this build.</string>
++    <string name="SmsSubscribeMessage">SMS rewards unavailable in this build.</string>
++    <string name="SmsSubscribeFeature1Title">SMS rewards unavailable in this build.</string>
++    <string name="SmsSubscribeFeature1Message_other">SMS rewards unavailable in this build.</string>
++    <string name="SmsSubscribeFeature2Title">SMS rewards unavailable in this build.</string>
++    <string name="SmsSubscribeFeature2Message">SMS rewards unavailable in this build.</string>
++    <string name="SmsSubscribeFeature3Title">SMS rewards unavailable in this build.</string>
++    <string name="SmsSubscribeFeature3Message">SMS rewards unavailable in this build.</string>
+@@ -23,3 +24,3 @@
+-    <string name="SmsPremiumActivated">Premium for SMS activated!</string>
+-    <string name="SmsPremiumActivatedText">Telegram will now try to use your device to automatically send SMS codes in your country (**%s**).</string>
+-    <string name="SmsPremiumActivatedTextUnknown">Telegram will now try to use your device to automatically send SMS codes in your country.</string>
++    <string name="SmsPremiumActivated">SMS rewards unavailable in this build.</string>
++    <string name="SmsPremiumActivatedText">SMS rewards unavailable in this build.</string>
++    <string name="SmsPremiumActivatedTextUnknown">SMS rewards unavailable in this build.</string>
+@@ -27,4 +28,4 @@
+-    <string name="SmsPermissionText">To join the **Premium for SMS** program, please allow Telegram to send out SMS from your device</string>
+-    <string name="SmsPermissionTextSMSSettings">To join the **Premium for SMS** program, please allow Telegram to send out SMS from your device.\n\nTap Settings -> Permissions, and turn **SMS** on.</string>
+-    <string name="SmsPermissionTextPhoneSettings">To join the **Premium for SMS** program, please allow Telegram to read phone SIM card info.\n\nTap Settings -> Permissions, and turn **Phone** permission on.</string>
+-    <string name="SmsPermissionTextSMSPhoneSettings">To join the **Premium for SMS** program, please allow Telegram to send out SMS and read phone SIM card info.\n\nTap Settings -> Permissions, and turn **SMS** and **Phone** permissions on.</string>
++    <string name="SmsPermissionText">SMS rewards unavailable in this build.</string>
++    <string name="SmsPermissionTextSMSSettings">SMS rewards unavailable in this build.</string>
++    <string name="SmsPermissionTextPhoneSettings">SMS rewards unavailable in this build.</string>
++    <string name="SmsPermissionTextSMSPhoneSettings">SMS rewards unavailable in this build.</string>
+@@ -33 +34 @@
+-    <string name="SmsStatusSendingSubtitle_other">Only **%d** SMS left to send to received your **Telegram Premium** gift link.</string>
++    <string name="SmsStatusSendingSubtitle_other">SMS rewards unavailable in this build.</string>
+@@ -36 +37 @@
+-    <string name="SmsStatusFirstSubtitle">Help Telegram send SMS login codes and get **Telegram Premium** gift links.</string>
++    <string name="SmsStatusFirstSubtitle">SMS rewards unavailable in this build.</string>
+@@ -40 +41 @@
+-    <string name="SmsStatusNoPermissionSubtitle">To join this program, please allow Telegram to send SMS in your phone\'s Settings.</string>
++    <string name="SmsStatusNoPermissionSubtitle">SMS rewards unavailable in this build.</string>
+@@ -42 +43 @@
+-    <string name="SmsStatusDoneSubtitle">Telegram Premium gift-code is sent for you to activate.</string>
++    <string name="SmsStatusDoneSubtitle">SMS rewards unavailable in this build.</string>
+@@ -78 +79 @@
+-    <string name="SmsNotificationTitle">Telegram Premium for SMS</string>
++    <string name="SmsNotificationTitle">SMS rewards unavailable in this build.</string>
+diff --git a/build.gradle b/build.gradle
+index 73df999d..04bad83a 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -6 +5,0 @@ buildscript {
+-        maven { url 'https://developer.huawei.com/repo/' }
+@@ -10,3 +8,0 @@ buildscript {
+-        classpath 'com.google.gms:google-services:4.5.0'
+-        classpath 'com.huawei.agconnect:agcp:1.9.6.301'
+-        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
+diff --git a/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt b/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
+index 3a211e47..d70cb940 100644
+--- a/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
++++ b/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -71 +72 @@ class TelegramBuildAppPlugin : Plugin<Project> {
+-                        include("strings.xml")
++                        include("strings.xml", "elsewire_name.xml")
+@@ -80 +81 @@ class TelegramBuildAppPlugin : Plugin<Project> {
+-                        include("values-*/strings.xml")
++                        include("values-*/strings.xml", "values-*/elsewire_name.xml")
+diff --git a/settings.gradle b/settings.gradle
+index 0b2d7b20..ab2d99c6 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -11,3 +10,0 @@ include ':TMessagesProj'
+-include ':TMessagesProj_App'
+-include ':TMessagesProj_AppHuawei'
+-include ':TMessagesProj_AppHockeyApp'
+@@ -15 +11,0 @@ include ':TMessagesProj_AppStandalone'
+-include ':TMessagesProj_AppTests'

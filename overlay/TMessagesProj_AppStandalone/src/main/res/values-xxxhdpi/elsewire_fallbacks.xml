@@ -1,0 +1,27 @@
+<resources>
+    <item type="mipmap" name="ic_launcher">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="ic_launcher_round">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_2_launcher">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_2_launcher_round">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_3_foreground">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_3_foreground_round">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_3_foreground_sa">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_3_launcher">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_3_launcher_round">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_4_launcher">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_4_launcher_round">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_5_foreground">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_5_foreground_round">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_5_foreground_sa">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_5_launcher">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_5_launcher_round">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_6_foreground">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_6_foreground_round">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_6_foreground_sa">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_6_launcher">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_6_launcher_round">@mipmap/elsewire_app</item>
+    <item type="mipmap" name="icon_foreground">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_foreground_round">@drawable/elsewire_foreground</item>
+    <item type="mipmap" name="icon_foreground_sa">@drawable/elsewire_foreground</item>
+    <item type="drawable" name="ic_launcher_dr">@drawable/elsewire_ic_launcher_dr</item>
+</resources>
