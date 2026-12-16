@@ -15,8 +15,10 @@ final class Session {
     private Vault vault;
     private String server;
     private String state = "";
+    private String deviceKey = "";
     private JSONObject snapshot;
     private boolean restored;
+    private long securityCursor;
     private JSONArray recovery = new JSONArray();
 
     Session(int account) {
@@ -34,7 +36,9 @@ final class Session {
             if (!saved.isEmpty()) {
                 JSONObject data = new JSONObject(saved);
                 server = data.getString("server");
+                securityCursor = data.optLong("security_cursor");
                 state = data.getString("state");
+                deviceKey = data.optString("device_key");
                 if (data.has("recovery")) recovery = data.getJSONArray("recovery");
                 snapshot = invoke(command("view"));
                 requireSuccess(snapshot);
@@ -71,32 +75,67 @@ final class Session {
     }
 
     private void save(String origin, JSONObject result) throws Exception {
+        save(origin, result, deviceKey);
+    }
+
+    private void save(String origin, JSONObject result, String binding) throws Exception {
         String next = result.getString("state");
         if (next.isEmpty()) throw new Failure("invalid_state", 0);
-        if (!state.equals(next)) {
+        // The native event history and the foreground alert watermark must commit together.
+        JSONObject security = result.optJSONObject("security");
+        long cursor = securityCursor;
+        if (security != null) {
+            JSONArray events = security.getJSONArray("events");
+            for (int i = 0; i < events.length(); i++) {
+                cursor = Math.max(cursor, events.getJSONObject(i).getLong("cursor"));
+            }
+        }
+        if (!state.equals(next) || cursor != securityCursor || !origin.equals(server) || !binding.equals(deviceKey)) {
             String value = new JSONObject().put("server", origin).put("state", next)
-                    .put("recovery", recovery).toString();
+                    .put("device_key", binding).put("security_cursor", cursor).put("recovery", recovery).toString();
             vault().write(value);
+            securityCursor = cursor;
         }
         server = origin;
         state = next;
+        deviceKey = binding;
         snapshot = result;
     }
 
-    JSONObject provision(JSONObject command) throws Exception {
-        String op = command.getString("op");
-        if (!op.equals("code") && !op.equals("signup") && !op.equals("login")) {
-            throw new Failure("invalid_request", 0);
-        }
+    long securityCursor() {
+        return securityCursor;
+    }
+
+    String origin() throws Exception {
+        current();
+        return server;
+    }
+
+    JSONObject auth(JSONObject command, byte[] passphrase, byte[] encrypted, AtomicBoolean cancelled) throws Exception {
         current();
         String origin = command.getString("server");
-        if (snapshot != null && (!origin.equals(server) || !op.equals("login"))) {
+        // Rust checks the stored canonical origin before any network call. Existing
+        // sessions may use a spelling such as localhost or a trailing slash.
+        if (snapshot != null && !origin.equals(server) && !command.getString("op").equals("capabilities")) {
             throw new Failure("invalid_state", 0);
         }
-        command.put("state", state);
-        JSONObject result = new JSONObject(NativeBridge.call(command.toString()));
+        String op = command.getString("op");
+        if (snapshot != null && (op.equals("code") || op.equals("signup") || op.equals("key_signup"))) {
+            throw new Failure("invalid_state", 0);
+        }
+        String request = command.put("state", state).toString();
+        JSONObject result = new JSONObject(passphrase == null ? NativeBridge.call(request)
+                : NativeBridge.key(request, passphrase, encrypted, cancelled));
         requireSuccess(result);
-        if (op.equals("code")) return null;
+        if (snapshot != null && op.equals("capabilities")) server = result.getString("origin");
+        return result;
+    }
+
+    String deviceKey() {
+        return deviceKey;
+    }
+
+    void install(String origin, JSONObject result, String binding) throws Exception {
         long userId = result.getJSONObject("me").getLong("id");
         long slotUser = UserConfig.getInstance(account).getClientUserId();
         if ((slotUser != 0 && slotUser != userId) || (snapshot != null && (self() != userId ||
@@ -105,8 +144,7 @@ final class Session {
             NativeBridge.call(command("logout", "server", origin, "state", result.getString("state")).toString());
             throw new Failure("invalid_state", 0);
         }
-        save(origin, result);
-        return result;
+        save(origin, result, binding);
     }
 
     /** Identity equality means no durable change, including receipt bookkeeping. */
@@ -186,12 +224,15 @@ final class Session {
     private void clearLocal(boolean revoke) throws Exception {
         try {
             vault().clear();
+            new DeviceProof(account).delete();
             if (revoke && snapshot != null) invoke(command("logout"));
         } finally {
             snapshot = null;
             MediaFiles.clean(account, null);
             state = "";
+            deviceKey = "";
             server = null;
+            securityCursor = 0;
             recovery = new JSONArray();
             restored = true;
         }

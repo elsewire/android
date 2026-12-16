@@ -11,5 +11,6 @@ final class NativeBridge {
     private NativeBridge() {}
 
     static native String call(String requestJson);
+    static native String key(String requestJson, byte[] passphraseUtf8, byte[] encryptedFile, AtomicBoolean stopping);
     static native String transfer(String requestJson, AtomicBoolean stopping);
 }
