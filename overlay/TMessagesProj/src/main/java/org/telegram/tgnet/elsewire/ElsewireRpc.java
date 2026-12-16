@@ -30,11 +30,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** Owns the entire app RPC path. Unsupported methods fail locally. */
 public final class ElsewireRpc {
     private static final ElsewireRpc[] slots = new ElsewireRpc[UserConfig.MAX_ACCOUNT_COUNT];
-    private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor();
-    private final AtomicInteger generation = new AtomicInteger();
+    final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor();
+    final AtomicInteger generation = new AtomicInteger();
     private final ConcurrentHashMap<Integer, Pending> requests = new ConcurrentHashMap<>();
     private final int account;
-    private final Session session;
+    final Session session;
     private final PollSchedule cadence = new PollSchedule();
     private ScheduledFuture<?> nextPoll;
     private boolean active;
@@ -45,7 +45,7 @@ public final class ElsewireRpc {
         session = new Session(account);
     }
 
-    private static synchronized ElsewireRpc slot(int account) {
+    static synchronized ElsewireRpc slot(int account) {
         if (slots[account] == null) slots[account] = new ElsewireRpc(account);
         return slots[account];
     }
@@ -77,37 +77,57 @@ public final class ElsewireRpc {
         });
     }
 
-    /** Blocking authentication entry point. Call off the main and stage queues. */
-    public static String provision(int account, String commandJson) {
-        if (account < 0 || account >= slots.length) return "invalid_request";
-        ElsewireRpc client = slot(account);
-        int epoch = client.generation.get();
+    void authenticated(int epoch, JSONObject result) {
+        activate(epoch, result);
+        cadence.reset();
+        schedule(1);
+        scheduleSecurity(1);
+    }
+
+    private ScheduledFuture<?> securityPoll;
+    private String pending;
+
+    private void scheduleSecurity(int seconds) {
+        if (securityPoll != null) securityPoll.cancel(false);
+        securityPoll = active ? worker.schedule(this::pollSecurity, seconds, TimeUnit.SECONDS) : null;
+    }
+
+    private void pollSecurity() {
+        int epoch = generation.get();
+        int delay = 30;
         try {
-            return client.worker.submit(() -> {
-                if (epoch != client.generation.get()) return "invalid_state";
-                try {
-                    JSONObject result = client.session.provision(new JSONObject(commandJson));
-                    if (epoch != client.generation.get()) return "invalid_state";
-                    if (result != null) {
-                        client.activate(epoch, result);
-                        client.cadence.reset();
-                        client.schedule(1);
-                    }
-                    return "";
-                } catch (Session.Failure failure) {
-                    return failure.code;
-                } catch (JSONException malformed) {
-                    return "invalid_request";
-                } catch (Exception unavailable) {
-                    return "storage";
-                }
-            }).get();
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-            return "internal";
-        } catch (Exception unavailable) {
-            return "internal";
+            if (session.current() == null || session.expired() ||
+                    session.self() != UserConfig.getInstance(account).getClientUserId()) return;
+            if (security(epoch).optBoolean("more")) delay = 0;
+        } catch (Session.Failure failure) {
+            if (failure.code.equals("invalid_request") || failure.code.equals("unsupported_version")) return;
+            delay = Math.max(delay, failure.delay);
+        } catch (Exception | LinkageError unavailable) {
+            delay = 60;
         }
+        if (epoch == generation.get()) scheduleSecurity(delay);
+    }
+
+    JSONObject security(int epoch) throws Exception {
+        long before = session.securityCursor();
+        JSONObject snapshot = session.call("security");
+        JSONObject security = snapshot.getJSONObject("security");
+        JSONObject recovery = security.optJSONObject("pending");
+        JSONObject current = security.optJSONObject("current");
+        String request = recovery == null ? "" : recovery.getString("request_id");
+        if (current != null && !new DeviceProof(account).matches(session.deviceKey())) {
+            current = null;
+            security.remove("current");
+        }
+        security.put("session_expires_at_ms", snapshot.getLong("expires_at_ms"));
+        if (recovery != null && !request.equals(pending) &&
+                (current == null || !current.getString("id").equals(recovery.getString("device_id")))) {
+            notice(epoch, R.string.ElsewireRecoveryAlert);
+        } else if (session.securityCursor() > before) {
+            notice(epoch, R.string.ElsewireSecurityAlert);
+        }
+        pending = request;
+        return security;
     }
 
     public static void setActive(int account, boolean active) {
@@ -116,6 +136,8 @@ public final class ElsewireRpc {
         client.worker.execute(() -> {
             if (client.active == active) return;
             client.active = active;
+            client.pending = null;
+            client.scheduleSecurity(0);
             client.cadence.reset();
             client.schedule(0);
         });
@@ -246,6 +268,8 @@ public final class ElsewireRpc {
         client.requests.clear();
         client.worker.execute(() -> {
             if (client.nextPoll != null) client.nextPoll.cancel(false);
+            if (client.securityPoll != null) client.securityPoll.cancel(false);
+            client.pending = null;
             try {
                 client.session.logout(type == 0);
             } catch (Exception | LinkageError failure) {
