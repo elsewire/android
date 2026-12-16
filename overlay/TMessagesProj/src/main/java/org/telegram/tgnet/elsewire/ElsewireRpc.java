@@ -1,8 +1,14 @@
 package org.telegram.tgnet.elsewire;
 
+import android.net.Uri;
+import android.widget.Toast;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.LocaleController;
+import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.elsewire.TelegramData;
@@ -129,7 +135,10 @@ public final class ElsewireRpc {
             JSONObject after = session.poll();
             if (generation.get() != epoch) return;
             ConnectionsManager.getInstance(account).reportReachability(true);
-            if (after != before) TelegramData.synced(account, before, after);
+            if (after != before) {
+                TelegramData.synced(account, before, after);
+                MediaFiles.clean(account, after);
+            }
             delay = cadence.success(after == before, after != before && after.optBoolean("more"));
             if (delay != 0) {
                 JSONObject recovered = session.recover(after);
@@ -151,6 +160,10 @@ public final class ElsewireRpc {
                 });
                 return;
             }
+            // The picker already closed when an offline upload was queued. Report a
+            // permanent storage refusal when the foreground worker finally retries it.
+            if (failure.code.equals("quota_exceeded")) notice(epoch, R.string.ElsewireQuotaExceeded);
+            if (failure.code.equals("file_too_large")) notice(epoch, R.string.ElsewireFileTooLarge);
             delay = cadence.failure(failure.delay);
         } catch (Exception | LinkageError unavailable) {
             delay = cadence.failure(0);
@@ -158,9 +171,78 @@ public final class ElsewireRpc {
         schedule(delay);
     }
 
+    /** Capture the slot before leaving the app. A late picker result cannot cross a logout. */
+    public static final class DocumentRequest {
+        private final ElsewireRpc client;
+        private final int epoch;
+        private final long peer;
+        private final int message;
+
+        public DocumentRequest(int account, long peer, int message) {
+            client = slot(account);
+            epoch = client.generation.get();
+            this.peer = peer;
+            this.message = message;
+        }
+
+        public void submit(Uri uri) {
+            if (client.generation.get() != epoch) return;
+            notice(message == 0 ? R.string.ElsewireSendingFile : R.string.ElsewireSavingFile);
+            client.worker.execute(() -> {
+                int account = client.account;
+                if (client.generation.get() != epoch) return;
+                try {
+                    Session session = client.session;
+                    JSONObject before = session.current();
+                    if (before == null || session.expired() || peer <= 0 || peer == session.self()
+                            || session.self() != UserConfig.getInstance(account).getClientUserId()) {
+                        notice(R.string.ElsewireAccountError);
+                        return;
+                    }
+                    JSONObject after = MediaFiles.transfer(account, session, peer, message, uri,
+                            () -> client.generation.get() == epoch);
+                    if (client.generation.get() != epoch) return;
+                    TelegramData.synced(account, before, after);
+                    client.cadence.reset();
+                    client.schedule(1);
+                    notice(message == 0 ? R.string.ElsewireFileSent : R.string.ElsewireFileSaved);
+                } catch (DocumentStreams.TooLarge tooLarge) {
+                    notice(R.string.ElsewireFileTooLarge);
+                } catch (Session.Failure failure) {
+                    if (client.generation.get() != epoch) return;
+                    int error = switch (failure.code) {
+                        case "file_too_large" -> R.string.ElsewireFileTooLarge;
+                        case "quota_exceeded" -> R.string.ElsewireQuotaExceeded;
+                        case "network", "unavailable", "rate_limited" -> message == 0
+                                ? R.string.ElsewireFilePending : R.string.ElsewireFileError;
+                        default -> R.string.ElsewireFileError;
+                    };
+                    notice(error);
+                    client.schedule(client.cadence.failure(failure.delay));
+                } catch (Exception | LinkageError failure) {
+                    notice(R.string.ElsewireFileError);
+                }
+            });
+        }
+
+        private void notice(int resource) {
+            client.notice(epoch, resource);
+        }
+    }
+
+    private void notice(int epoch, int resource) {
+        AndroidUtilities.runOnUIThread(() -> {
+            if (generation.get() == epoch) {
+                Toast.makeText(ApplicationLoader.applicationContext, LocaleController.getString(resource),
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
     public static void logout(int account, int type) {
         ElsewireRpc client = slot(account);
         client.generation.incrementAndGet();
+        client.session.stopTransfers();
         client.requests.clear();
         client.worker.execute(() -> {
             if (client.nextPoll != null) client.nextPoll.cancel(false);

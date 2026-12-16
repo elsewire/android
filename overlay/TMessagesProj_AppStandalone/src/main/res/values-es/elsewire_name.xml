@@ -192,4 +192,12 @@
     <string name="ElsewireSignIn">Iniciar sesión</string>
     <string name="ElsewireStorageError">Desbloquea el dispositivo y comprueba el espacio disponible.</string>
     <string name="ElsewireUsePassword">Iniciar sesión con contraseña</string>
+    <string name="ElsewireSendingFile">Enviando archivo…</string>
+    <string name="ElsewireSavingFile">Guardando archivo…</string>
+    <string name="ElsewireFileSent">Archivo enviado.</string>
+    <string name="ElsewireFileSaved">Archivo guardado.</string>
+    <string name="ElsewireFileTooLarge">El archivo no puede superar los 2 GB.</string>
+    <string name="ElsewireQuotaExceeded">Has agotado tu espacio en el servidor.</string>
+    <string name="ElsewireFilePending">Archivo en cola. Elsewire volverá a intentarlo cuando haya conexión.</string>
+    <string name="ElsewireFileError">No se pudo transferir el archivo.</string>
 </resources>

@@ -2,17 +2,24 @@
 
 # Elsewire for Android
 
-**Awakening · 0.1.0 source preview**
+**0.2.0 · Media, files and synchronization**
 
-Choose a server, set up a profile with email and exchange direct messages. Built by **Zero HQ** for self-hosted instances.
+Choose a server, sign up by email and exchange direct messages and files. Built by **Zero HQ** for self-hosted instances. This source preview includes no public APK or hosted server.
 
 [Run a server](https://github.com/elsewire/standalone) · [Rust client](https://github.com/elsewire/libelsewire) · [Wire format](https://github.com/elsewire/protocol) · [Report a vulnerability](https://github.com/elsewire/android/security/advisories/new)
 
 ## Try a conversation
 
-Use two disposable Android 15 emulators and an isolated [Standalone](https://github.com/elsewire/standalone) instance. Run `adb -s SERIAL reverse tcp:18080 tcp:18080` for each emulator. Open the app and enter `http://127.0.0.1:18080`. Pick two synthetic addresses and retrieve their codes from the [local mailbox](http://127.0.0.1:18025). Search for the other username, send a message and reply.
+Use two disposable Android 15 emulators with the build below and an isolated [Standalone](https://github.com/elsewire/standalone) instance. The operator can read messages and attachments. Keep tests to synthetic data. Use HTTPS beyond loopback.
 
-The operator can read messages. This preview has no end-to-end encryption, federation or production push. Some inherited controls are visible before their services are available. Never enter credentials for another service. Use HTTPS beyond loopback.
+1. Run `adb -s SERIAL reverse tcp:18080 tcp:18080` for each emulator. Open the app and enter `http://127.0.0.1:18080`. Register two test accounts using the [local mailbox](http://127.0.0.1:18025) for codes.
+2. Search for the other username and send a message. Tap the **paperclip** and choose one file in the Android document picker. Selecting a file starts the send. Photos and videos appear as documents, without inline previews.
+3. Bring the recipient app to the foreground. Tap the attachment and choose where to save it. A delivery confirmation means the message reached a recipient session. The file downloads only on request.
+4. To check synchronization, sign in to either account on another emulator. Open the conversation and save the same file. Each session catches up independently.
+
+**Upgrading from 0.1.0?** [Upgrade the server](https://github.com/elsewire/standalone#upgrade-from-010) and update every session before sending files. An old client can stop synchronizing when it receives a message without text. Updated local snapshots cannot be opened by 0.1.0.
+
+This preview has no end-to-end encryption, federation or production push. Some inherited controls are visible before their services are available. Never enter credentials for another service.
 
 ## Build from source
 
@@ -21,9 +28,9 @@ Use Linux x86_64 with JDK 17, Gradle 9.9.2, Rust 1.100.1, a host C/C++ toolchain
 Start in an empty directory. The preparation script creates a sibling checkout named `client-android` and refuses to replace it.
 
 ```sh
-git clone https://github.com/elsewire/protocol.git
-git clone https://github.com/elsewire/libelsewire.git
-git clone https://github.com/elsewire/android.git
+git clone --branch v0.2.0 https://github.com/elsewire/protocol.git
+git clone --branch v0.2.0 https://github.com/elsewire/libelsewire.git
+git clone --branch v0.2.0 https://github.com/elsewire/android.git
 ./android/prepare.sh
 cd client-android
 rustup target add aarch64-linux-android x86_64-linux-android

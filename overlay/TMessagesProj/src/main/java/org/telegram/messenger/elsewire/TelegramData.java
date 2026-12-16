@@ -8,6 +8,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.elsewire.DocumentStreams;
 import org.telegram.tgnet.tl.TL_update;
 
 import java.util.ArrayList;
@@ -18,7 +19,14 @@ import java.util.Set;
 
 /** Maps a single Elsewire instance and authenticated account to one Telegram account slot. */
 public final class TelegramData {
+    private static final String DOCUMENT_TYPE = "application/x-elsewire-file";
+
     private TelegramData() {}
+
+    public static boolean isAttachment(TLRPC.Message message) {
+        return message != null && message.id > 0 && message.media != null && message.media.document != null
+                && message.media.document.id == message.id && DOCUMENT_TYPE.equals(message.media.document.mime_type);
+    }
 
     private static long id(JSONObject profile) {
         long id = profile == null ? 0 : profile.optLong("id");
@@ -121,7 +129,26 @@ public final class TelegramData {
         result.dialog_id = result.out ? recipient : sender;
         result.flags = TLRPC.MESSAGE_FLAG_HAS_FROM_ID;
         result.message = json.optString("text");
-        result.media = new TLRPC.TL_messageMediaEmpty();
+        JSONObject attachment = json.optJSONObject("attachment");
+        if (attachment == null) {
+            result.media = new TLRPC.TL_messageMediaEmpty();
+        } else {
+            // The chat should render a stock file cell for every format, including images and
+            // audio. Only the authenticated download path is allowed to fetch these bytes.
+            TLRPC.TL_document document = new TLRPC.TL_document();
+            document.id = result.id;
+            document.date = result.date;
+            document.size = attachment.optLong("size");
+            document.mime_type = DOCUMENT_TYPE;
+            document.file_reference = new byte[0];
+            TLRPC.TL_documentAttributeFilename name = new TLRPC.TL_documentAttributeFilename();
+            name.file_name = DocumentStreams.displayName(attachment.optString("filename"));
+            document.attributes.add(name);
+            result.media = new TLRPC.TL_messageMediaDocument();
+            result.media.flags = TLObject.FLAG_0;
+            result.media.document = document;
+            result.flags |= TLRPC.MESSAGE_FLAG_HAS_MEDIA;
+        }
         // Elsewire receipts confirm device delivery. Only the local read cursor can mark a chat read.
         result.unread = true;
         return result;

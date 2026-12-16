@@ -198,6 +198,24 @@ index 41ce86e1..796126ec 100644
 @@ -2376 +2342 @@ public class ContactsController extends BaseController {
 -        builder.withValue(ContactsContract.Data.DATA2, "Telegram Video Call");
 +        builder.withValue(ContactsContract.Data.DATA2, "Elsewire Video Call");
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+index 55de2fd4..acc11727 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -689 +690,2 @@ public class DownloadController extends BaseController implements NotificationCe
+-        if (message == null || message.messageOwner == null) return 0;
++        if (message == null || message.messageOwner == null ||
++                org.telegram.messenger.elsewire.TelegramData.isAttachment(message.messageOwner)) return 0;
+@@ -779 +781,2 @@ public class DownloadController extends BaseController implements NotificationCe
+-        if (message == null || message.messageOwner == null) return 0;
++        if (message == null || message.messageOwner == null ||
++                org.telegram.messenger.elsewire.TelegramData.isAttachment(message.messageOwner)) return 0;
+@@ -861,0 +865 @@ public class DownloadController extends BaseController implements NotificationCe
++        if (org.telegram.messenger.elsewire.TelegramData.isAttachment(message)) return 0;
+@@ -942,0 +947 @@ public class DownloadController extends BaseController implements NotificationCe
++        if (org.telegram.messenger.elsewire.TelegramData.isAttachment(message)) return 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java b/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java
 index 28d73e41..788f8c7e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FilesMigrationService.java
@@ -654,6 +672,74 @@ index 56b762ca..c98afca5 100644
 -            }
 -        }
 +        // MTProto is not initialized in the Elsewire client.
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index a96c7d9d..64619c79 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -15084,0 +15086,5 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
++        if (delegate != null && currentMessageObject != null &&
++                org.telegram.messenger.elsewire.TelegramData.isAttachment(currentMessageObject.messageOwner)) {
++            delegate.didPressImage(this, lastTouchX, lastTouchY, false);
++            return;
++        }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 64cc01d7..2e9a23a4 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-16.
+@@ -571,0 +573,2 @@ public class ChatActivity extends BaseFragment implements
++    private org.telegram.tgnet.elsewire.ElsewireRpc.DocumentRequest documentRequest;
++    private int documentRequestCode;
+@@ -2351,0 +2355,4 @@ public class ChatActivity extends BaseFragment implements
++            if (chatMode == MODE_DEFAULT && dialog_id > 0 && dialog_id != getUserConfig().getClientUserId()) {
++                pickDocument(null);
++                return;
++            }
+@@ -21508,0 +21516,26 @@ public class ChatActivity extends BaseFragment implements
++    private void pickDocument(MessageObject message) {
++        if (getParentActivity() == null || documentRequest != null) return;
++        Intent intent;
++        if (message == null) {
++            intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*");
++        } else {
++            if (message.getDialogId() != dialog_id || message.currentAccount != currentAccount) return;
++            String name = FileLoader.getDocumentFileName(message.getDocument());
++            String mime = java.net.URLConnection.guessContentTypeFromName(name);
++            intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
++                    .setType(mime == null ? "application/octet-stream" : mime)
++                    .putExtra(Intent.EXTRA_TITLE, name);
++        }
++        intent.addCategory(Intent.CATEGORY_OPENABLE);
++        // LaunchActivity forwards a result to the currently visible fragment in each pane.
++        documentRequestCode = 0x4000 | (classGuid & 0x3fff);
++        documentRequest = new org.telegram.tgnet.elsewire.ElsewireRpc.DocumentRequest(
++                currentAccount, dialog_id, message == null ? 0 : message.getId());
++        try {
++            startActivityForResult(intent, documentRequestCode);
++        } catch (RuntimeException unavailable) {
++            documentRequest = null;
++            showAttachmentError();
++        }
++    }
++
+@@ -21628,0 +21662,9 @@ public class ChatActivity extends BaseFragment implements
++        if (documentRequest != null && requestCode == documentRequestCode) {
++            org.telegram.tgnet.elsewire.ElsewireRpc.DocumentRequest request = documentRequest;
++            documentRequest = null;
++            if (resultCode == Activity.RESULT_OK) {
++                if (data == null || data.getData() == null) showAttachmentError();
++                else request.submit(data.getData());
++            }
++            return;
++        }
+@@ -43200,0 +43243,4 @@ public class ChatActivity extends BaseFragment implements
++            if (org.telegram.messenger.elsewire.TelegramData.isAttachment(message.messageOwner)) {
++                pickDocument(message);
++                return;
++            }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
 index 969ef6d3..2eebf219 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertDocumentLayout.java
@@ -1267,10 +1353,10 @@ index 7325c01c..4d228e1e 100644
 +            android:pathData="M 804 31 L 860 31 L 850.76 52 L 819.76 52 L 812.72 68 L 837.72 68 L 829.36 87 L 804.36 87 L 795.12 108 L 826.12 108 L 816 131 L 760 131 Z" />
 +    </group>
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index da8c1b75..c15b1f01 100644
+index da8c1b75..4374d467 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
-@@ -12177,0 +12178,26 @@
+@@ -12177,0 +12178,34 @@
 +
 +    <!-- Elsewire email authentication, added 2026-12-16. -->
 +    <string name="ElsewireCheckEmail">Check your email</string>
@@ -1297,6 +1383,14 @@ index da8c1b75..c15b1f01 100644
 +    <string name="ElsewireStorageError">Unlock your device and check free storage.</string>
 +    <string name="ElsewireConnectionError">Could not connect. Check the server address and retry.</string>
 +    <string name="ElsewireAccountError">Could not open this account.</string>
++    <string name="ElsewireSendingFile">Sending file…</string>
++    <string name="ElsewireSavingFile">Saving file…</string>
++    <string name="ElsewireFileSent">File sent.</string>
++    <string name="ElsewireFileSaved">File saved.</string>
++    <string name="ElsewireFileTooLarge">Files must be 2 GB or smaller.</string>
++    <string name="ElsewireQuotaExceeded">Your server storage quota is full.</string>
++    <string name="ElsewireFilePending">File queued. Elsewire will retry when connected.</string>
++    <string name="ElsewireFileError">Could not transfer the file.</string>
 diff --git a/TMessagesProj_AppStandalone/build.gradle b/TMessagesProj_AppStandalone/build.gradle
 index 1d54701d..88d3ce80 100644
 --- a/TMessagesProj_AppStandalone/build.gradle
