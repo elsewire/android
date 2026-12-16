@@ -193,6 +193,62 @@ public final class ElsewireRpc {
         schedule(delay);
     }
 
+    /** Bound to the login that opened the room list, including across account slot reuse. */
+    public static final class Rooms {
+        public enum Action {
+            LIST("room_list"), CREATE("room_create"), OPEN("room_open"), LOOKUP("lookup"),
+            MEMBER("room_set_member"), LEAVE("room_set_member"), POST("room_post"), DELETE("room_delete_post");
+
+            final String op;
+            Action(String op) { this.op = op; }
+        }
+
+        public interface Callback {
+            void complete(JSONObject result, String error, int retrySeconds);
+        }
+
+        private final ElsewireRpc client;
+        private final int epoch;
+        public final long self;
+
+        public Rooms(int account) {
+            client = slot(account);
+            epoch = client.generation.get();
+            self = UserConfig.getInstance(account).getClientUserId();
+        }
+
+        public boolean current() {
+            return epoch == client.generation.get() && self > 0 && client.account == UserConfig.selectedAccount
+                    && self == UserConfig.getInstance(client.account).getClientUserId();
+        }
+
+        public void call(Action action, Callback callback, Object... fields) {
+            client.worker.execute(() -> {
+                Session session = client.session;
+                try {
+                    if (!current() || session.current() == null || session.expired() || session.self() != self) {
+                        deliver(callback, null, "unauthenticated", 0);
+                        return;
+                    }
+                    JSONObject result = session.call(action.op, fields);
+                    // Never pass the durable direct snapshot to the room screen.
+                    deliver(callback, action == Action.LOOKUP ? result.getJSONObject("found") : result, "", 0);
+                } catch (Session.Failure failure) {
+                    deliver(callback, null, failure.code, failure.delay);
+                } catch (Exception | LinkageError failure) {
+                    deliver(callback, null, "unavailable", 0);
+                }
+            });
+        }
+
+        private void deliver(Callback callback, JSONObject result, String error, int delay) {
+            AndroidUtilities.runOnUIThread(() -> {
+                if (current()) callback.complete(result, error, delay);
+                else callback.complete(null, "unauthenticated", 0);
+            });
+        }
+    }
+
     /** Capture the slot before leaving the app. A late picker result cannot cross a logout. */
     public static final class DocumentRequest {
         private final ElsewireRpc client;
