@@ -186,4 +186,12 @@
     <string name="ElsewireSignIn">تسجيل الدخول</string>
     <string name="ElsewireStorageError">افتح قفل الجهاز وتحقق من مساحة التخزين المتاحة.</string>
     <string name="ElsewireUsePassword">الدخول بكلمة المرور</string>
+    <string name="ElsewireSendingFile">جارٍ إرسال الملف…</string>
+    <string name="ElsewireSavingFile">جارٍ حفظ الملف…</string>
+    <string name="ElsewireFileSent">تم إرسال الملف.</string>
+    <string name="ElsewireFileSaved">تم حفظ الملف.</string>
+    <string name="ElsewireFileTooLarge">يجب ألا يتجاوز حجم الملف ٢ غيغابايت.</string>
+    <string name="ElsewireQuotaExceeded">مساحة التخزين المخصصة لك على الخادم ممتلئة.</string>
+    <string name="ElsewireFilePending">الملف في قائمة الانتظار. ستتم إعادة المحاولة عند الاتصال.</string>
+    <string name="ElsewireFileError">تعذّر نقل الملف.</string>
 </resources>

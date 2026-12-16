@@ -1,5 +1,7 @@
 package org.telegram.tgnet.elsewire;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /** The native client owns all protocol operations, session state and retry identifiers. */
 final class NativeBridge {
     static {
@@ -9,4 +11,5 @@ final class NativeBridge {
     private NativeBridge() {}
 
     static native String call(String requestJson);
+    static native String transfer(String requestJson, AtomicBoolean stopping);
 }

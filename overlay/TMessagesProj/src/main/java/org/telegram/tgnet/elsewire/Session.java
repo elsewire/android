@@ -6,9 +6,12 @@ import org.json.JSONObject;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.UserConfig;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /** Confined to one account's serial worker. Never log the command, state or result. */
 final class Session {
     private final int account;
+    private final AtomicBoolean stopping = new AtomicBoolean();
     private Vault vault;
     private String server;
     private String state = "";
@@ -36,6 +39,7 @@ final class Session {
                 snapshot = invoke(command("view"));
                 requireSuccess(snapshot);
             }
+            MediaFiles.clean(account, snapshot);
             restored = true;
         }
         return snapshot;
@@ -59,7 +63,11 @@ final class Session {
 
     private JSONObject invoke(JSONObject command) throws JSONException {
         command.put("server", server).put("state", state);
-        return new JSONObject(NativeBridge.call(command.toString()));
+        String request = command.toString();
+        return new JSONObject(switch (command.getString("op")) {
+            case "queue", "retry", "download" -> NativeBridge.transfer(request, stopping);
+            default -> NativeBridge.call(request);
+        });
     }
 
     private void save(String origin, JSONObject result) throws Exception {
@@ -111,14 +119,20 @@ final class Session {
 
     JSONObject call(String op, Object... fields) throws Exception {
         if (current() == null) throw new Failure("unauthenticated", 0);
-        JSONObject result = invoke(command(op, fields));
+        JSONObject request = command(op, fields);
+        JSONObject result = invoke(request);
+        // Documents lack a stock pending row. Commit their retry key with the native outbox
+        // before any network call, so idle polls need not scan the full conversation history.
+        if (op.equals("queue") && request.has("attachment") && !result.optString("request_id").isEmpty()) {
+            recovery.put(result.getString("request_id"));
+        }
         // A failed retry can change the outbox. Preserve it before notifying the caller.
         if (result.has("state")) save(server, result);
         requireSuccess(result);
         return result;
     }
 
-    /** Recover sends whose stock local rows were removed by the expired account cleanup. */
+    /** Recover uploads and sends whose local rows were removed by expired account cleanup. */
     JSONObject recover(JSONObject synced) throws Exception {
         JSONArray rows = synced.getJSONArray("messages");
         while (recovery.length() > 0) {
@@ -127,12 +141,21 @@ final class Session {
                 JSONObject row = rows.getJSONObject(i);
                 if (key.equals(row.getString("request_id")) && row.getLong("sender") == self()
                         && "pending".equals(row.getString("status"))) {
-                    return call("retry", "request_id", key);
+                    try {
+                        return call("retry", "request_id", key);
+                    } finally {
+                        if (row.has("attachment_path")) MediaFiles.clean(account, snapshot);
+                    }
                 }
             }
             recovery.remove(0);
         }
         return synced;
+    }
+
+    // Called outside the worker. Only the Java atomic flag crosses the thread boundary.
+    void stopTransfers() {
+        stopping.set(true);
     }
 
     void logout(boolean expired) throws Exception {
@@ -155,6 +178,8 @@ final class Session {
         } catch (Exception | LinkageError failure) {
             clearLocal(false);
             throw failure;
+        } finally {
+            stopping.set(false);
         }
     }
 
@@ -164,6 +189,7 @@ final class Session {
             if (revoke && snapshot != null) invoke(command("logout"));
         } finally {
             snapshot = null;
+            MediaFiles.clean(account, null);
             state = "";
             server = null;
             recovery = new JSONArray();
