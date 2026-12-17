@@ -1,6 +1,8 @@
 package org.telegram.ui;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -18,6 +20,7 @@ import org.telegram.messenger.R;
 import org.telegram.tgnet.elsewire.PollSchedule;
 import org.telegram.tgnet.elsewire.SecretChats;
 import org.telegram.tgnet.elsewire.SecretChats.Action;
+import org.telegram.tgnet.elsewire.VoiceCall;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -46,7 +49,14 @@ public final class ElsewireSecretsActivity extends BaseFragment {
     private boolean active;
     private FlagSecureReason secure;
     private ScrollView scroll;
-    private LinearLayout body, footer;
+    private LinearLayout body, footer, voiceBar;
+    private static final int MICROPHONE = 7061;
+    private final Runnable permissionTimeout = this::finishPermission;
+    private VoiceCall voice;
+    private String phase = "";
+    private boolean contact, muted, direct;
+    private boolean waiting, answeredPermission, granted;
+    private String requestedPhase;
     private TextView status;
     private EditTextBoldCursor username, card, input;
     private String nameDraft = "", cardDraft = "", draft = "";
@@ -74,6 +84,9 @@ public final class ElsewireSecretsActivity extends BaseFragment {
         status = label(root, "", 14, Theme.key_text_RedBold);
         status.setVisibility(View.GONE);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        voiceBar = new LinearLayout(context);
+        voiceBar.setVisibility(View.GONE);
+        root.addView(voiceBar, LayoutHelper.createLinear(MATCH_PARENT, WRAP_CONTENT));
         scroll = new ScrollView(context);
         body = new LinearLayout(context);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -158,6 +171,7 @@ public final class ElsewireSecretsActivity extends BaseFragment {
             actionBar.setSubtitle(getString(R.string.ElsewireEncrypted));
             input = editor(footer, R.string.Message, draft, 4);
             button(footer, getString(R.string.Send), this::send);
+            startVoice(false);
             history(true);
         } else if (page == Page.PAIR) {
             actionBar.setTitle(getString(R.string.NewSecretChat));
@@ -187,6 +201,132 @@ public final class ElsewireSecretsActivity extends BaseFragment {
                 button(body, name(id), () -> open(id));
             }
         }
+    }
+
+    private void stopVoice() {
+        AndroidUtilities.cancelRunOnUIThread(permissionTimeout);
+        if (voice != null) voice.close();
+        voice = null;
+        phase = "";
+        contact = muted = direct = waiting = answeredPermission = granted = false;
+        if (voiceBar != null) {
+            voiceBar.removeAllViews();
+            voiceBar.setVisibility(View.GONE);
+        }
+    }
+
+    private void startVoice(boolean allowDirect) {
+        stopVoice();
+        if (!active || page != Page.CHAT || data == null || !paired() || !checkSession()) return;
+        contact = allowDirect;
+        voice = chats.voice(peer, contact, (source, state, p2p) -> {
+            if (source != voice) return;
+            if (!phase.equals(state)) {
+                muted = false;
+                if (waiting) requestedPhase = null;
+            }
+            phase = state;
+            direct = p2p;
+            if (active) showVoice();
+        });
+    }
+
+    private void control(int resource, Runnable task) {
+        TextView view = label(voiceBar, getString(resource), 15, Theme.key_windowBackgroundWhiteBlueText4);
+        view.setLayoutParams(LayoutHelper.createLinear(0, WRAP_CONTENT, 1f));
+        view.setGravity(Gravity.CENTER);
+        view.setMinimumHeight(dp(48));
+        view.setPadding(dp(4), dp(4), dp(4), dp(4));
+        view.setTypeface(AndroidUtilities.bold());
+        view.setBackground(Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_ALL));
+        view.setOnClickListener(v -> {
+            if (active && voice != null && !waiting && checkSession()) task.run();
+        });
+    }
+
+    private void showVoice() {
+        voiceBar.removeAllViews();
+        voiceBar.setVisibility(View.VISIBLE);
+        actionBar.setSubtitle(getString(switch (phase) {
+            case "connected" -> direct ? R.string.ElsewireVoiceDirect : R.string.ElsewireVoiceRelay;
+            case "ringing" -> R.string.ElsewireVoiceIncoming;
+            case "dialing" -> R.string.ElsewireVoiceCalling;
+            default -> R.string.ElsewireEncrypted;
+        }));
+        switch (phase) {
+            case "idle" -> {
+                control(R.string.ElsewireVoiceCall, () -> requestVoice(false));
+                control(contact ? R.string.ElsewireVoiceRemove : R.string.ElsewireVoiceAdd, this::toggleContact);
+            }
+            case "dialing" -> control(R.string.ElsewireVoiceHangup, voice::hangup);
+            case "ringing" -> {
+                control(R.string.ElsewireVoiceAnswer, () -> requestVoice(true));
+                control(R.string.ElsewireVoiceDecline, voice::hangup);
+            }
+            case "connected" -> {
+                control(muted ? R.string.ElsewireVoiceUnmute : R.string.ElsewireVoiceMute, () -> {
+                    muted = !muted;
+                    voice.mute(muted);
+                    showVoice();
+                });
+                control(R.string.ElsewireVoiceHangup, voice::hangup);
+            }
+            case "closed" -> control(R.string.ElsewireVoiceRetry, () -> startVoice(false));
+        }
+    }
+
+    private void toggleContact() {
+        if (contact) {
+            startVoice(false);
+            return;
+        }
+        VoiceCall current = voice;
+        showDialog(new AlertDialog.Builder(getParentActivity())
+                .setTitle(getString(R.string.ElsewireVoiceAdd))
+                .setMessage(name(peer) + "\n\n" + getString(R.string.ElsewireVoiceWarning))
+                .setPositiveButton(getString(R.string.ElsewireVoiceAdd), (dialog, which) -> {
+                    if (current == voice && "idle".equals(phase)) startVoice(true);
+                })
+                .setNegativeButton(getString(R.string.Cancel), null).create());
+    }
+
+    private void requestVoice(boolean answer) {
+        if (requests.busy()) return;
+        if (getParentActivity().checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            voice.respond(answer);
+            return;
+        }
+        waiting = true;
+        answeredPermission = false;
+        requestedPhase = phase;
+        AndroidUtilities.runOnUIThread(permissionTimeout, 30_000L);
+        try {
+            getParentActivity().requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MICROPHONE);
+        } catch (RuntimeException failure) {
+            finishPermission();
+        }
+    }
+
+    @Override public void onRequestPermissionsResultFragment(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResultFragment(code, permissions, results);
+        if (code != MICROPHONE || !waiting) return;
+        answeredPermission = true;
+        granted = permissions != null && permissions.length == 1 && Manifest.permission.RECORD_AUDIO.equals(permissions[0])
+                && results != null && results.length == 1 && results[0] == PackageManager.PERMISSION_GRANTED;
+        if (active) finishPermission();
+    }
+
+    private void finishPermission() {
+        if (!waiting) return;
+        waiting = false;
+        AndroidUtilities.cancelRunOnUIThread(permissionTimeout);
+        if (!active) {
+            discard();
+            return;
+        }
+        if (!granted) notice(R.string.ElsewireVoiceDenied);
+        else if (checkSession() && phase.equals(requestedPhase)) voice.respond("ringing".equals(phase));
+        granted = false;
     }
 
     private void history(boolean reset) {
@@ -402,6 +542,13 @@ public final class ElsewireSecretsActivity extends BaseFragment {
             return;
         }
         active = true;
+        if (waiting) {
+            if (!checkSession()) return;
+            showVoice();
+            if (answeredPermission) finishPermission();
+            schedule(1);
+            return;
+        }
         secure = new FlagSecureReason(getParentActivity().getWindow(), () -> true);
         secure.attach();
         AndroidUtilities.requestAdjustResize(getParentActivity(), classGuid);
@@ -410,6 +557,7 @@ public final class ElsewireSecretsActivity extends BaseFragment {
     }
 
     private void clearContent() {
+        stopVoice();
         input = username = card = null;
         if (body != null) {
             body.removeAllViews();
@@ -433,6 +581,14 @@ public final class ElsewireSecretsActivity extends BaseFragment {
     }
 
     @Override public void onPause() {
+        // Android can pause the activity for its own dialog. No call is authorized yet.
+        if (waiting && ("idle".equals(phase) || "ringing".equals(phase))) {
+            active = false;
+            AndroidUtilities.cancelRunOnUIThread(poll);
+            requests.invalidate();
+            super.onPause();
+            return;
+        }
         // A queue operation may already have committed even if the UI callback has not run.
         if (input != null) draft = input.isEnabled() ? input.getText().toString() : "";
         if (username != null) {

@@ -1,6 +1,6 @@
 # Elsewire Android integration
 
-Elsewire 0.6.0 adapts [Telegram Android](https://github.com/TelegramMessenger/Telegram-Android/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7) for a single self-hosted instance. It uses a separate application ID, Elsewire artwork and instance-specific sign-in. The Android adapter maps profiles, direct messages, Secret Chats, document transfers, groups and channels to [libelsewire](https://github.com/elsewire/libelsewire). Use synthetic accounts and test files on a private server.
+Elsewire 0.7.0 adapts [Telegram Android](https://github.com/TelegramMessenger/Telegram-Android/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7) for a single self-hosted instance. It uses a separate application ID, Elsewire artwork and instance-specific sign-in. The Android adapter maps profiles, direct messages, Secret Chats, voice calls, document transfers, groups and channels to [libelsewire](https://github.com/elsewire/libelsewire). Use synthetic accounts and test files on a private server.
 
 ## Build the standalone app
 
@@ -39,6 +39,14 @@ Open the paired entry from **Secret Chats** and check for **Secret Chat · End-t
 Tap **New direct chats** to switch between Cloud and Secret on this device. Cloud is the initial default. Existing cloud conversations still open their cloud history. When both histories exist for one account, use **Secret Chats** to open the encrypted one. Groups, channels and documents remain server-readable.
 
 Signing out, replacing the session or losing this device loses access. There is no key backup. The server sees routing metadata and can delay, drop or replay traffic. This preview requires trusted endpoints and a trusted way to exchange cards. It provides no forward secrecy, rollback protection or secure erasure. Use synthetic data.
+
+## Foreground voice
+
+Keep the same paired Secret Chat open on both devices. Tap **Call**, then **Answer** on the other device. Microphone permission is requested for those actions only. If Android blocks the prompt, check the microphone setting in the app permissions. Calls end on leaving, screen lock, sign-out or session expiry. The maximum duration is 30 minutes. Use headphones to limit echo.
+
+**Encrypted · Relay** is the default. **Add voice contact** authorizes direct calls to the current pinned device for this visit only. Both sides must confirm before exchanging local IP addresses. Direct UDP needs compatible network paths. **Encrypted · Direct** indicates a working direct path. The server still handles signaling and liveness. An adb reverse tunnel carries TCP only, so separate emulator networks may require the relay even with mutual consent.
+
+The adapter uses a dedicated thread for the native call and a separate audio loop. It handles mono PCM16 at 8 kHz in 40 ms frames. **Mute** discards microphone input and sends silence while playback continues. The adapter keeps no call history or audio files. There is no background call service, audio route selector or notification for missed calls.
 
 ## Groups and channels
 

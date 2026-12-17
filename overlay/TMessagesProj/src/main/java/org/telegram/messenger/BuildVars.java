@@ -1,4 +1,4 @@
-// Modified for Elsewire on 2026-12-16.
+// Modified for Elsewire on 2026-12-17.
 /*
  * This is the source code of Telegram for Android v. 7.x.x.
  * It is licensed under GNU GPL v. 2 or later.
@@ -24,6 +24,8 @@ public class BuildVars {
     public static boolean DEBUG_PRIVATE_VERSION = BuildConfig.DEBUG_PRIVATE_VERSION;
     // Bundled packs contain the standalone product copy. Remote overrides belong to the upstream service.
     public static final boolean USE_CLOUD_STRINGS = false;
+    // RECORD_AUDIO belongs exclusively to foreground calls in paired Secret Chats.
+    public static final boolean ALLOW_UPSTREAM_MICROPHONE = false;
     public static boolean CHECK_UPDATES = false;
     public static boolean NO_SCOPED_STORAGE = Build.VERSION.SDK_INT <= 29;
     public static String BUILD_VERSION_STRING = BuildConfig.BUILD_VERSION_STRING;

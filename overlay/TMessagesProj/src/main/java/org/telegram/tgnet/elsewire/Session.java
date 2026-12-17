@@ -68,6 +68,11 @@ final class Session {
         return command;
     }
 
+    JSONObject openVoice(long peer, boolean contact) throws JSONException {
+        return command("voice", "action", "open", "server", server, "state", state,
+                "peer", peer, "contact", contact);
+    }
+
     private JSONObject invoke(JSONObject command) throws JSONException {
         command.put("server", server).put("state", state);
         String request = command.toString();
