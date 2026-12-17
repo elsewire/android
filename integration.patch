@@ -756,11 +756,11 @@ index 969ef6d3..2eebf219 100644
 -                fs.title = "Telegram";
 +                fs.title = "Elsewire";
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java
-index c973e296..456f3bfd 100644
+index c973e296..78fc310b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContactsActivity.java
 @@ -0,0 +1 @@
-+// Modified for Elsewire on 2026-12-16.
++// Modified for Elsewire on 2026-12-17.
 @@ -15,4 +15,0 @@ import static org.telegram.messenger.LocaleController.getString;
 -import android.Manifest;
 -import android.annotation.TargetApi;
@@ -777,21 +777,33 @@ index c973e296..456f3bfd 100644
 @@ -54,2 +45,0 @@ import org.telegram.messenger.AndroidUtilities;
 -import org.telegram.messenger.ApplicationLoader;
 -import org.telegram.messenger.BuildVars;
-@@ -155,2 +144,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -64 +53,0 @@ import org.telegram.messenger.R;
+-import org.telegram.messenger.SecretChatHelper;
+@@ -141 +129,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-    private boolean creatingChat;
+@@ -155,2 +142,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -    private AlertDialog permissionDialog;
 -    private boolean askAboutContacts = true;
-@@ -166,2 +153,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -166,2 +151,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -    private boolean checkPermission = true;
 -    private long permissionRequestTime;
-@@ -191 +176,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -189 +172,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.encryptedChatCreated);
+@@ -191 +173,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -        checkPermission = UserConfig.getInstance(currentAccount).syncContacts;
-@@ -217 +201,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -217 +198,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -        getContactsController().checkInviteText();
-@@ -573,2 +557 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -231 +211,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.encryptedChatCreated);
+@@ -480,2 +460 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-                            creatingChat = true;
+-                            SecretChatHelper.getInstance(currentAccount).startSecretChat(getParentActivity(), user);
++                            presentFragment(new ElsewireSecretsActivity(currentAccount, user.id));
+@@ -573,2 +552 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -                            Bundle args = new Bundle();
 -                            presentFragment(new GroupCreateActivity(args), false);
 +                            presentFragment(new ElsewireRoomsActivity(currentAccount, "group"));
-@@ -580,9 +563 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -580,9 +558 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -                            SharedPreferences preferences = MessagesController.getGlobalMainSettings();
 -                            if (!BuildVars.DEBUG_VERSION && preferences.getBoolean("channel_intro", false)) {
 -                                Bundle args = new Bundle();
@@ -802,7 +814,11 @@ index c973e296..456f3bfd 100644
 -                                preferences.edit().putBoolean("channel_intro", true).commit();
 -                            }
 +                            presentFragment(new ElsewireRoomsActivity(currentAccount, "channel"));
-@@ -1075,27 +1049,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -605,2 +575 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-                                creatingChat = true;
+-                                SecretChatHelper.getInstance(currentAccount).startSecretChat(getParentActivity(), user);
++                                presentFragment(new ElsewireSecretsActivity(currentAccount, user.id));
+@@ -1075,27 +1043,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -    @Override
 -    public void onBecomeFullyVisible() {
 -        super.onBecomeFullyVisible();
@@ -830,7 +846,7 @@ index c973e296..456f3bfd 100644
 -        }
 -    }
 -
-@@ -1106,72 +1053,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+@@ -1106,72 +1047,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
 -    @Override
 -    protected void onDialogDismiss(Dialog dialog) {
 -        super.onDialogDismiss(dialog);
@@ -903,12 +919,26 @@ index c973e296..456f3bfd 100644
 -        }
 -    }
 -
+@@ -1206,8 +1075,0 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-        } else if (id == NotificationCenter.encryptedChatCreated) {
+-            if (createSecretChat && creatingChat) {
+-                TLRPC.EncryptedChat encryptedChat = (TLRPC.EncryptedChat) args[0];
+-                Bundle args2 = new Bundle();
+-                args2.putInt("enc_id", encryptedChat.id);
+-                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.closeChats);
+-                presentFragment(new ChatActivity(args2), false);
+-            }
+@@ -1215,3 +1077 @@ public class ContactsActivity extends BaseFragment implements FactorAnimator.Tar
+-            if (!creatingChat) {
+-                removeSelfFromStack(true);
+-            }
++            removeSelfFromStack(true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index c986ae7d..0db4a808 100644
+index c986ae7d..1569fa99 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 @@ -0,0 +1 @@
-+// Modified for Elsewire on 2026-12-16.
++// Modified for Elsewire on 2026-12-17.
 @@ -20 +20,0 @@ import static org.telegram.ui.Components.AlertsCreator.createClearOrDeleteDialog
 -import android.Manifest;
 @@ -26 +25,0 @@ import android.animation.ValueAnimator;
@@ -1176,11 +1206,13 @@ index c986ae7d..0db4a808 100644
 @@ -11103 +10862 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 -        if (askingForPermissions || !getMessagesController().dialogFiltersLoaded || !getMessagesController().showFiltersTooltip || filterTabsView == null || !getMessagesController().getDialogFilters().isEmpty() || isPaused || !getUserConfig().filtersLoaded || inPreviewMode) {
 +        if (!getMessagesController().dialogFiltersLoaded || !getMessagesController().showFiltersTooltip || filterTabsView == null || !getMessagesController().getDialogFilters().isEmpty() || isPaused || !getUserConfig().filtersLoaded || inPreviewMode) {
-@@ -13645,4 +13404,2 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13645,4 +13404,4 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 -        io.add(R.drawable.outline_groups_24, getString(R.string.NewGroup), () -> {
 -            Bundle args = new Bundle();
 -            presentFragment(new GroupCreateActivity(args));
 -        });
++        io.add(R.drawable.msg2_secret, getString(R.string.ElsewireSecrets),
++                () -> presentFragment(new ElsewireSecretsActivity(currentAccount, 0)));
 +        io.add(R.drawable.outline_groups_24, getString(R.string.ElsewireRooms),
 +                () -> presentFragment(new ElsewireRoomsActivity(currentAccount, null)));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/IntroActivity.java
@@ -1210,11 +1242,11 @@ index 9f8f0977..e48fe5aa 100644
 -                paint.setColor(ThemeColors.TELEGRAM_COLOR); // It's logo color, it should not be colored by the theme
 +                paint.setColor(0xFFDEFF00);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-index 52638cf0..5970734c 100644
+index 52638cf0..3477aa2b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 @@ -0,0 +1 @@
-+// Modified for Elsewire on 2026-12-16.
++// Modified for Elsewire on 2026-12-17.
 @@ -119 +119,0 @@ import org.telegram.messenger.FileLog;
 -import org.telegram.messenger.FingerprintController;
 @@ -697,12 +696,0 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
@@ -1239,6 +1271,17 @@ index 52638cf0..5970734c 100644
 @@ -3208 +3196 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 -                    fragment = new SessionsActivity(0);
 +                    fragment = ElsewireEmailActivity.security();
+@@ -8797,0 +8786,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
++        if (fragment instanceof ChatActivity && fragment.getArguments() != null) {
++            long peer = fragment.getArguments().getLong("user_id");
++            int account = fragment.getCurrentAccount();
++            if (org.telegram.tgnet.elsewire.SecretChats.opensSecret(account, peer)) {
++                layout.presentFragment(new INavigationLayout.NavigationParams(new ElsewireSecretsActivity(account, peer))
++                        .setRemoveLast(removeLast).setNoAnimation(forceWithoutAnimation));
++                return false;
++            }
++        }
++
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
 index 49bf8215..6d37a7a3 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
@@ -1363,24 +1406,61 @@ index 5fc9f58d..15006416 100644
 -                        textCell2.setTextAndValueAndIcon(getString(R.string.TwoStepVerification), value, true, icon, true);
 +                        textCell2.setTextAndValueAndIcon(getString(R.string.ElsewireSecurity), "", true, R.drawable.menu_2sv, true);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-index 9c844fe9..d57e8497 100644
+index 9c844fe9..060220a1 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 @@ -0,0 +1 @@
-+// Modified for Elsewire on 2026-12-16.
-@@ -4991 +4992 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
++// Modified for Elsewire on 2026-12-17.
+@@ -486 +486,0 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-    private boolean creatingChat;
+@@ -2560 +2559,0 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-            getNotificationCenter().addWeakObserver(this, NotificationCenter.encryptedChatCreated);
+@@ -2833 +2831,0 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-            getNotificationCenter().removeObserver(this, NotificationCenter.encryptedChatCreated);
+@@ -3217,13 +3215,5 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-                    AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), resourcesProvider);
+-                    builder.setTitle(LocaleController.getString(R.string.AreYouSureSecretChatTitle));
+-                    builder.setMessage(LocaleController.getString(R.string.AreYouSureSecretChat));
+-                    builder.setPositiveButton(LocaleController.getString(R.string.Start), (dialogInterface, i) -> {
+-                        if (MessagesController.getInstance(currentAccount).isFrozen()) {
+-                            AccountFrozenAlert.show(currentAccount);
+-                            return;
+-                        }
+-                        creatingChat = true;
+-                        getSecretChatHelper().startSecretChat(getParentActivity(), getMessagesController().getUser(userId));
+-                    });
+-                    builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+-                    showDialog(builder.create());
++                    if (MessagesController.getInstance(currentAccount).isFrozen()) {
++                        AccountFrozenAlert.show(currentAccount);
++                        return;
++                    }
++                    presentFragment(new ElsewireSecretsActivity(currentAccount, userId));
+@@ -4991 +4981 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 -                presentFragment(new SessionsActivity(0));
 +                presentFragment(ElsewireEmailActivity.security());
-@@ -15453 +15454 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9969,11 +9958,0 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-        } else if (id == NotificationCenter.encryptedChatCreated) {
+-            if (creatingChat) {
+-                AndroidUtilities.runOnUIThread(() -> {
+-                    getNotificationCenter().removeObserver(ProfileActivity.this, NotificationCenter.closeChats);
+-                    getNotificationCenter().postNotificationName(NotificationCenter.closeChats);
+-                    TLRPC.EncryptedChat encryptedChat = (TLRPC.EncryptedChat) args[0];
+-                    Bundle args2 = new Bundle();
+-                    args2.putInt("enc_id", encryptedChat.id);
+-                    presentFragment(new ChatActivity(args2), true);
+-                });
+-            }
+@@ -15453 +15432 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 -                            f.presentFragment(new LoginActivity(freeAccount));
 +                            f.presentFragment(new ElsewireEmailActivity(freeAccount));
-@@ -15479 +15480 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15479 +15458 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 -                    new SearchResult(109, getString(R.string.TwoStepVerification), getString(R.string.PrivacySettings), R.drawable.msg2_secret, () -> f.presentFragment(new TwoStepVerificationActivity())).withLink("tg://settings/privacy/2sv"),
 +                    new SearchResult(109, getString(R.string.ElsewireSecurity), getString(R.string.PrivacySettings), R.drawable.msg2_secret, () -> f.presentFragment(ElsewireEmailActivity.security())).withLink("tg://settings/privacy/2sv"),
-@@ -15488 +15489 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15488 +15467 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 -                    new SearchResult(110, getString(R.string.SessionsTitle), R.drawable.msg2_secret, () -> f.presentFragment(new SessionsActivity(0))).withLink("tg://settings/devices"),
 +                    new SearchResult(110, getString(R.string.SessionsTitle), R.drawable.msg2_secret, () -> f.presentFragment(ElsewireEmailActivity.security())).withLink("tg://settings/devices"),
-@@ -15513,3 +15514,3 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -15513,3 +15492,3 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 -                    new SearchResult(120, getString(R.string.Devices), R.drawable.msg2_devices, () -> f.presentFragment(new SessionsActivity(0))).withLink("tg://settings/devices"),
 -                    new SearchResult(121, getString(R.string.TerminateAllSessions), "terminateAllSessionsRow", getString(R.string.Devices), R.drawable.msg2_devices, () -> f.presentFragment(new SessionsActivity(0))).withLink("tg://settings/devices/terminate-sessions"),
 -                    new SearchResult(122, getString(R.string.LinkDesktopDevice), getString(R.string.Devices), R.drawable.msg2_devices, () -> f.presentFragment(new SessionsActivity(0).setHighlightLinkDesktopDevice())).withLink("tg://settings/devices/link-desktop"),
@@ -1475,10 +1555,10 @@ index 7325c01c..4d228e1e 100644
 +            android:pathData="M 804 31 L 860 31 L 850.76 52 L 819.76 52 L 812.72 68 L 837.72 68 L 829.36 87 L 804.36 87 L 795.12 108 L 826.12 108 L 816 131 L 760 131 Z" />
 +    </group>
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index da8c1b75..68a58e38 100644
+index da8c1b75..b543d1a2 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
-@@ -12177,0 +12178,109 @@
+@@ -12177,0 +12178,127 @@
 +
 +    <!-- Elsewire email authentication, added 2026-12-16. -->
 +    <string name="ElsewireCheckEmail">Check your email</string>
@@ -1588,6 +1668,24 @@ index da8c1b75..68a58e38 100644
 +    <string name="ElsewireMissingUser">Username not found.</string>
 +    <string name="ElsewireAlreadyMember">This account is already a member.</string>
 +    <string name="ElsewireForbidden">You do not have permission for this action.</string>
++    <string name="ElsewireSecrets">Secret Chats</string>
++    <string name="ElsewireEncrypted">Secret Chat · End-to-end encrypted</string>
++    <string name="ElsewireDevicePrivacy">Secret Chats work only on these two devices. Signing out or replacing this session removes access. This preview has no forward secrecy.</string>
++    <string name="ElsewireDefaultSecret">New direct chats · Secret</string>
++    <string name="ElsewireDefaultCloud">New direct chats · Cloud</string>
++    <string name="ElsewireDefaultHelp">Tap to switch the default on this device. Existing chats and groups stay as they are. The server can read cloud messages.</string>
++    <string name="ElsewireExchange">Both of you must exchange public cards in person or through another channel where you can verify identity. Never rely on this server to verify cards.</string>
++    <string name="ElsewireCopyCard">Copy my public card</string>
++    <string name="ElsewireCopyFailed">Could not copy the card.</string>
++    <string name="ElsewirePeerCard">Paste their public card</string>
++    <string name="ElsewireCheckCard">Verify device</string>
++    <string name="ElsewireConfirmCard">Compare the entire card with the other device. Pair only if it matches. To change the paired device you must sign out and lose access to all Secret Chats.</string>
++    <string name="ElsewirePair">Confirm and pair</string>
++    <string name="ElsewireBadCard">Check the card, username and server. An existing pairing cannot be replaced.</string>
++    <string name="ElsewireTextLimit">Enter a message up to 4096 UTF-8 bytes.</string>
++    <string name="ElsewireSecretPending">Pending</string>
++    <string name="ElsewireSecretAccepted">Accepted by server</string>
++    <string name="ElsewireEarlier">Show earlier messages</string>
 diff --git a/TMessagesProj_AppStandalone/build.gradle b/TMessagesProj_AppStandalone/build.gradle
 index 1d54701d..88d3ce80 100644
 --- a/TMessagesProj_AppStandalone/build.gradle

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Telegram Android strings modified for Elsewire on 2026-12-16. -->
+<!-- Telegram Android strings modified for Elsewire on 2026-12-17. -->
 <resources>
     <string name="AppName">Elsewire</string>
     <string name="AppNameBeta">Elsewire Beta</string>
@@ -90,7 +90,7 @@
     <string name="ContactsPermissionAlert">Разрешить **Elsewire** доступ к контактам на этом устройстве?</string>
     <string name="TelegramFAQ">Вопросы об исходном приложении</string>
     <string name="TelegramFeatures">Возможности исходного приложения</string>
-    <string name="SecretWebPageInfo">В этой версии нет секретных чатов.</string>
+    <string name="SecretWebPageInfo">В секретных чатах нет предпросмотра ссылок.</string>
     <string name="EnableAllStreamingInfo">Некоторые видео нельзя смотреть без загрузки.</string>
     <string name="AuthAnotherClientInfo1">В этой версии нельзя войти с компьютера.</string>
     <string name="AuthAnotherClientUrl">Вход по QR-коду недоступен в этой версии.</string>
@@ -114,8 +114,8 @@
     <string name="AccDescrGoBack">Назад</string>
     <string name="TelegramFaq">Вопросы об исходном приложении</string>
     <string name="AuthAnotherClientInfo2">В этой версии нельзя войти с компьютера.</string>
-    <string name="SecretLinkPreviewAlert">В этой версии нет секретных чатов.</string>
-    <string name="EncryptionKeyDescription">В этой версии нет секретных чатов.</string>
+    <string name="SecretLinkPreviewAlert">В секретных чатах нет предпросмотра ссылок.</string>
+    <string name="EncryptionKeyDescription">Сверьте карточку устройства по доверенному каналу.</string>
     <string name="FpnvConsentText">В Elsewire можно войти по почте, с файлом ключа или с ключом доступа.</string>
     <string name="SearchInSettings">Поиск</string>
     <string name="ElsewireAccountError">Не удалось открыть аккаунт.</string>
@@ -235,4 +235,26 @@
     <string name="ElsewireMissingUser">Имя пользователя не найдено.</string>
     <string name="ElsewireAlreadyMember">Этот аккаунт уже в списке участников.</string>
     <string name="ElsewireForbidden">Недостаточно прав для этого действия.</string>
+    <string name="ElsewireSecrets">Секретные чаты</string>
+    <string name="ElsewireEncrypted">Секретный чат · Сквозное шифрование</string>
+    <string name="ElsewireDevicePrivacy">Секретные чаты доступны только на двух устройствах. При выходе или замене сеанса доступ будет потерян. В этой версии нет прямой секретности.</string>
+    <string name="ElsewireDefaultSecret">Новые личные чаты · Секретные</string>
+    <string name="ElsewireDefaultCloud">Новые личные чаты · Облачные</string>
+    <string name="ElsewireDefaultHelp">Нажмите, чтобы изменить режим по умолчанию на этом устройстве. Текущие чаты и группы не изменятся. Сервер может читать облачные сообщения.</string>
+    <string name="ElsewireExchange">Обменяйтесь открытыми карточками лично или по другому каналу, где можно проверить личность собеседника. Не полагайтесь на этот сервер для проверки карточек.</string>
+    <string name="ElsewireCopyCard">Скопировать мою открытую карточку</string>
+    <string name="ElsewireCopyFailed">Не удалось скопировать карточку.</string>
+    <string name="ElsewirePeerCard">Вставьте карточку собеседника</string>
+    <string name="ElsewireCheckCard">Проверить устройство</string>
+    <string name="ElsewireConfirmCard">Сравните всю карточку с карточкой на другом устройстве. Подтвердите только при полном совпадении. Для смены устройства потребуется выйти из аккаунта и потерять доступ ко всем секретным чатам.</string>
+    <string name="ElsewirePair">Подтвердить и связать</string>
+    <string name="ElsewireBadCard">Проверьте карточку, имя пользователя и сервер. Заменить уже связанное устройство нельзя.</string>
+    <string name="ElsewireTextLimit">Введите сообщение длиной до 4096 байт в UTF-8.</string>
+    <string name="ElsewireSecretPending">Ожидает отправки</string>
+    <string name="ElsewireSecretAccepted">Принято сервером</string>
+    <string name="ElsewireEarlier">Показать предыдущие сообщения</string>
+    <string name="FromYou">Вы</string>
+    <string name="Retry">Повторить</string>
+    <string name="TextCopied">Скопировано в буфер обмена</string>
+    <string name="NewSecretChat">Новый секретный чат</string>
 </resources>

@@ -145,7 +145,7 @@
     <string name="ContactsPermissionAlert">**Elsewire**에서 이 기기의 연락처에 접근하도록 허용하시겠습니까?</string>
     <string name="TelegramFAQ">원본 앱 자주 묻는 질문</string>
     <string name="TelegramFeatures">원본 앱 기능</string>
-    <string name="SecretWebPageInfo">이 버전에서는 비밀 대화를 사용할 수 없습니다.</string>
+    <string name="SecretWebPageInfo">비밀 대화에서는 링크 미리보기가 표시되지 않습니다.</string>
     <string name="EnableAllStreamingInfo">일부 동영상은 스트리밍할 수 없습니다.</string>
     <string name="AuthAnotherClientInfo1">이 버전에서는 컴퓨터로 로그인할 수 없습니다.</string>
     <string name="AuthAnotherClientUrl">이 버전에서는 QR 코드로 로그인할 수 없습니다.</string>
@@ -169,8 +169,8 @@
     <string name="AccDescrGoBack">뒤로</string>
     <string name="TelegramFaq">원본 앱 자주 묻는 질문</string>
     <string name="AuthAnotherClientInfo2">이 버전에서는 컴퓨터로 로그인할 수 없습니다.</string>
-    <string name="SecretLinkPreviewAlert">이 버전에서는 비밀 대화를 사용할 수 없습니다.</string>
-    <string name="EncryptionKeyDescription">이 버전에서는 비밀 대화를 사용할 수 없습니다.</string>
+    <string name="SecretLinkPreviewAlert">비밀 대화에서는 링크 미리보기가 표시되지 않습니다.</string>
+    <string name="EncryptionKeyDescription">신뢰할 수 있는 경로로 기기 카드를 확인하세요.</string>
     <string name="FpnvConsentText">이메일, 키 파일 또는 패스키로 Elsewire에 로그인하세요.</string>
     <string name="SearchInSettings">검색</string>
     <string name="ElsewireAccountError">이 계정을 열 수 없습니다.</string>

@@ -134,7 +134,7 @@
     <string name="ContactsPermissionAlert">هل تسمح لـ **Elsewire** بالوصول إلى جهات الاتصال على هذا الجهاز؟</string>
     <string name="TelegramFAQ">أسئلة شائعة عن التطبيق الأصلي</string>
     <string name="TelegramFeatures">ميزات التطبيق الأصلي</string>
-    <string name="SecretWebPageInfo">المحادثات السرية غير متاحة في هذا الإصدار.</string>
+    <string name="SecretWebPageInfo">لا تعرض المحادثات السرية معاينات الروابط.</string>
     <string name="EnableAllStreamingInfo">لا يمكن بث بعض مقاطع الفيديو.</string>
     <string name="AuthAnotherClientInfo1">تسجيل الدخول من الحاسوب غير متاح في هذا الإصدار.</string>
     <string name="AuthAnotherClientUrl">تسجيل الدخول برمز QR غير متاح في هذا الإصدار.</string>
@@ -158,8 +158,8 @@
     <string name="AccDescrGoBack">رجوع</string>
     <string name="TelegramFaq">أسئلة شائعة عن التطبيق الأصلي</string>
     <string name="AuthAnotherClientInfo2">تسجيل الدخول من الحاسوب غير متاح في هذا الإصدار.</string>
-    <string name="SecretLinkPreviewAlert">المحادثات السرية غير متاحة في هذا الإصدار.</string>
-    <string name="EncryptionKeyDescription">المحادثات السرية غير متاحة في هذا الإصدار.</string>
+    <string name="SecretLinkPreviewAlert">لا تعرض المحادثات السرية معاينات الروابط.</string>
+    <string name="EncryptionKeyDescription">تحقق من بطاقة الجهاز عبر قناة موثوقة.</string>
     <string name="FpnvConsentText">سجّل الدخول إلى Elsewire بالبريد الإلكتروني أو ملف مفتاح أو مفتاح مرور.</string>
     <string name="SearchInSettings">بحث</string>
     <string name="ElsewireAccountError">تعذّر فتح هذا الحساب.</string>

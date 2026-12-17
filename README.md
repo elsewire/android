@@ -2,7 +2,7 @@
 
 # Elsewire for Android
 
-**0.4.0 · Groups and channels**
+**0.6.0 · Secret Chats**
 
 Choose a server, sign up by email or with an encrypted key file and exchange direct messages and files or start a private group. Built by **Zero HQ** for self-hosted instances. This source preview includes no public APK or hosted server.
 
@@ -10,12 +10,26 @@ Choose a server, sign up by email or with an encrypted key file and exchange dir
 
 ## Try a conversation
 
-Use two disposable Android 15 emulators with the build below and an isolated [Standalone](https://github.com/elsewire/standalone) instance. The operator can read messages and attachments. Keep tests to synthetic data. Use HTTPS beyond loopback.
+Use two disposable Android 15 emulators with the build below and an isolated [Standalone](https://github.com/elsewire/standalone) instance. The operator can read cloud messages, files, groups and channels. Keep tests to synthetic data. Use HTTPS beyond loopback.
 
 1. Run `adb -s SERIAL reverse tcp:18080 tcp:18080` for each emulator. Open the app and enter `http://127.0.0.1:18080`. Register two test accounts using the [local mailbox](http://127.0.0.1:18025) for codes.
 2. Search for the other username and send a message. Tap the **paperclip** and choose one file in the Android document picker. Selecting a file starts the send. Photos and videos appear as documents, without inline previews.
 3. Bring the recipient app to the foreground. Tap the attachment and choose where to save it. A delivery confirmation means the message reached a recipient session. The file downloads only on request.
 4. To check synchronization, sign in to either account on another emulator. Open the conversation and save the same file. Each session catches up independently.
+
+## Secret Chats
+
+For end-to-end encrypted direct text, use two trusted devices with different accounts on the same 0.6.0 instance. Follow these steps on **both** devices.
+
+1. Open **Chats → More options → Secret Chats → New Secret Chat**. Select **Copy my public card**. Exchange cards in person or through an independently authenticated channel. A cloud message alone cannot verify the other device.
+2. Enter the exact username, paste the other card and tap **Verify device**. Check the account ID and the entire card with your contact before choosing **Confirm and pair**.
+3. Open the paired chat and look for **Secret Chat · End-to-end encrypted**. Send up to 4,096 UTF-8 bytes. Keep the chat open for updates. Use **Retry** on a pending message after reconnecting. **Accepted by server** confirms storage only.
+
+**New direct chats** changes the default on this device. Cloud is initially selected. Existing cloud history still opens normally. When both histories exist, choose **Secret Chats** for the separate encrypted conversation.
+
+Keys, pending sends and history stay in the local account snapshot encrypted with Android Keystore protection. Each pairing lasts for one login, up to 30 days. Signing out, signing in again, expiry or losing the device ends access. Account recovery cannot restore it. Changing a paired device requires fresh sessions and new cards on both sides.
+
+The operator sees account and mailbox IDs, request IDs, sizes and timing. This preview has no external security audit, forward secrecy, rollback protection or secure erasure guarantee.
 
 ## Groups and channels
 
@@ -29,11 +43,11 @@ Room history refreshes while you view it. If a post fails offline, retry the sam
 
 For signup without email, choose **Key file or passkey → Create with key file**. Back up the encrypted file separately from its passphrase. Choose **Open key file** on a second device at the same server address. The file unlocks locally. It cannot restore a lost authenticator by itself.
 
-After a [server upgrade from 0.2.0](https://github.com/elsewire/standalone/tree/v0.3.0#upgrade-from-020), existing sessions can still chat. Open **Settings → Privacy & Security → Account security → Sign in again** to bind an email session to the device. Here you can add an authenticator, review recent activity and revoke devices. Passkeys require a [configured HTTPS server](https://github.com/elsewire/standalone/tree/v0.4.0#passkeys) and a compatible Android provider.
+After a [server upgrade from 0.2.0](https://github.com/elsewire/standalone/tree/v0.3.0#upgrade-from-020), existing sessions can still chat. Open **Settings → Privacy & Security → Account security → Sign in again** to bind an email session to the device. Here you can add an authenticator, review recent activity and revoke devices. Passkeys require a [configured HTTPS server](https://github.com/elsewire/standalone/tree/v0.6.0#passkeys) and a compatible Android provider.
 
 **Prepare a second device before losing access.** Trust takes 72 hours after binding. A reset takes another 24 hours and requires the initiating session to stay valid. See the [recovery instructions](overlay/elsewire/README.md#sign-in-and-recovery) for deadlines and cancellation.
 
-This preview has no end-to-end encryption, federation or production push. Some inherited controls are visible before their services are available. Never enter credentials for another service.
+This preview has no federation or production push. Some inherited controls are visible before their services are available. Never enter credentials for another service.
 
 ## Build from source
 
@@ -42,9 +56,9 @@ Use Linux x86_64 with JDK 17, Gradle 9.9.2, Rust 1.100.1, a host C/C++ toolchain
 Start in an empty directory. The preparation script creates a sibling checkout named `client-android` and refuses to replace it.
 
 ```sh
-git clone --branch v0.4.0 https://github.com/elsewire/protocol.git
-git clone --branch v0.4.0 https://github.com/elsewire/libelsewire.git
-git clone --branch v0.4.0 https://github.com/elsewire/android.git
+git clone --branch v0.6.0 https://github.com/elsewire/protocol.git
+git clone --branch v0.6.0 https://github.com/elsewire/libelsewire.git
+git clone --branch v0.6.0 https://github.com/elsewire/android.git
 ./android/prepare.sh
 cd client-android
 rustup target add aarch64-linux-android x86_64-linux-android
