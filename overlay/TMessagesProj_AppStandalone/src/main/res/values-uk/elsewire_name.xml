@@ -93,7 +93,7 @@
     <string name="ContactsPermissionAlert">Дозволити **Elsewire** доступ до контактів на цьому пристрої?</string>
     <string name="TelegramFAQ">Питання про вихідний застосунок</string>
     <string name="TelegramFeatures">Можливості вихідного застосунку</string>
-    <string name="SecretWebPageInfo">У цій версії немає секретних чатів.</string>
+    <string name="SecretWebPageInfo">У секретних чатах немає попереднього перегляду посилань.</string>
     <string name="EnableAllStreamingInfo">Деякі відео не можна переглядати без завантаження.</string>
     <string name="AuthAnotherClientInfo1">У цій версії неможливо ввійти з комп’ютера.</string>
     <string name="AuthAnotherClientUrl">Вхід за QR-кодом недоступний у цій версії.</string>
@@ -117,8 +117,8 @@
     <string name="AccDescrGoBack">Назад</string>
     <string name="TelegramFaq">Питання про вихідний застосунок</string>
     <string name="AuthAnotherClientInfo2">У цій версії неможливо ввійти з комп’ютера.</string>
-    <string name="SecretLinkPreviewAlert">У цій версії немає секретних чатів.</string>
-    <string name="EncryptionKeyDescription">У цій версії немає секретних чатів.</string>
+    <string name="SecretLinkPreviewAlert">У секретних чатах немає попереднього перегляду посилань.</string>
+    <string name="EncryptionKeyDescription">Звірте картку пристрою через довірений канал.</string>
     <string name="FpnvConsentText">Увійдіть в Elsewire за допомогою пошти, файлу ключа або ключа доступу.</string>
     <string name="SearchInSettings">Пошук</string>
     <string name="ElsewireAccountError">Не вдалося відкрити обліковий запис.</string>

@@ -132,7 +132,7 @@
     <string name="ContactsPermissionAlert">Darf **Elsewire** auf die Kontakte auf diesem Gerät zugreifen?</string>
     <string name="TelegramFAQ">FAQ zur Original-App</string>
     <string name="TelegramFeatures">Funktionen der Original-App</string>
-    <string name="SecretWebPageInfo">Geheime Chats sind in dieser Version nicht verfügbar.</string>
+    <string name="SecretWebPageInfo">Geheime Chats zeigen keine Linkvorschau.</string>
     <string name="EnableAllStreamingInfo">Einige Videos lassen sich nicht streamen.</string>
     <string name="AuthAnotherClientInfo1">Eine Anmeldung am Computer ist in dieser Version nicht möglich.</string>
     <string name="AuthAnotherClientUrl">Die Anmeldung per QR-Code ist in dieser Version nicht möglich.</string>
@@ -156,8 +156,8 @@
     <string name="AccDescrGoBack">Zurück</string>
     <string name="TelegramFaq">FAQ zur Original-App</string>
     <string name="AuthAnotherClientInfo2">Eine Anmeldung am Computer ist in dieser Version nicht möglich.</string>
-    <string name="SecretLinkPreviewAlert">Geheime Chats sind in dieser Version nicht verfügbar.</string>
-    <string name="EncryptionKeyDescription">Geheime Chats sind in dieser Version nicht verfügbar.</string>
+    <string name="SecretLinkPreviewAlert">Geheime Chats zeigen keine Linkvorschau.</string>
+    <string name="EncryptionKeyDescription">Überprüfe die Gerätekarte über einen vertrauenswürdigen Kanal.</string>
     <string name="FpnvConsentText">Melde dich bei Elsewire mit E-Mail, Schlüsseldatei oder Passkey an.</string>
     <string name="SearchInSettings">Suche</string>
     <string name="ElsewireAccountError">Das Konto konnte nicht geöffnet werden.</string>
