@@ -18,12 +18,12 @@ index 1bbc8b86..3b79de4f 100644
 -apply plugin: 'com.google.gms.google-services'
 +
 diff --git a/TMessagesProj/config/release/AndroidManifest_standalone.xml b/TMessagesProj/config/release/AndroidManifest_standalone.xml
-index 53e0fa79..6df48827 100644
+index 53e0fa79..dba978cc 100644
 --- a/TMessagesProj/config/release/AndroidManifest_standalone.xml
 +++ b/TMessagesProj/config/release/AndroidManifest_standalone.xml
 @@ -1,0 +2 @@
-+<!-- Modified for Elsewire on 2026-12-16. -->
-@@ -6,29 +7,8 @@
++<!-- Modified for Elsewire on 2026-12-17. -->
+@@ -6,29 +7,9 @@
 -    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 -    <uses-feature android:name="android.hardware.location.network" android:required="false" />
 -    <uses-feature android:name="android.hardware.location" android:required="false" />
@@ -53,20 +53,21 @@ index 53e0fa79..6df48827 100644
 -    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 -    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
 -    <uses-permission android:name="android.permission.SEND_SMS" />
-+    <!-- Allow only the permissions needed by the text client, including library manifests. -->
++    <!-- Allow only the permissions needed by the standalone client, including library manifests. -->
 +    <uses-permission tools:node="removeAll" />
 +    <uses-permission-sdk-23 tools:node="removeAll" />
 +    <uses-permission android:name="android.permission.INTERNET" />
++    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 +    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 +    <uses-permission android:name="android.permission.WAKE_LOCK" />
 +    <uses-permission android:name="android.permission.VIBRATE" />
 +    <uses-permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-@@ -37,2 +17,2 @@
+@@ -37,2 +18,2 @@
 -        android:icon="@mipmap/ic_launcher_sa"
 -        android:roundIcon="@mipmap/ic_launcher_sa"
 +        android:icon="@mipmap/elsewire_app"
 +        android:roundIcon="@mipmap/elsewire_app"
-@@ -44 +24 @@
+@@ -44 +25 @@
 -        android:requestLegacyExternalStorage="true"
 +        tools:remove="android:requestLegacyExternalStorage,android:preserveLegacyExternalStorage"
 diff --git a/TMessagesProj/jni/intro/IntroRenderer.c b/TMessagesProj/jni/intro/IntroRenderer.c
@@ -90,15 +91,20 @@ index b2964458..385507ac 100644
 +#-dontobfuscate
 +-keep class org.telegram.tgnet.elsewire.NativeBridge { *; }
 diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main/AndroidManifest.xml
-index b5f91ded..3ef21bcb 100644
+index b5f91ded..0ff1c870 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
 @@ -1,0 +2 @@
-+<!-- Modified for Elsewire on 2026-12-16. -->
++<!-- Modified for Elsewire on 2026-12-17. -->
 @@ -37 +37,0 @@
 -    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
 @@ -83 +82,0 @@
 -    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="replace" />
+@@ -415,0 +415 @@
++                  android:enabled="false"
+@@ -556 +556 @@
+-            android:enabled="true"
++            android:enabled="false"
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 index 918eeb7e..221c3abf 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
@@ -282,42 +288,44 @@ index fae14422..2b995c41 100644
 -        String value = getInstance().localizationExternal.getByResName(key);
 +        String value = BuildVars.USE_CLOUD_STRINGS ? getInstance().localizationExternal.getByResName(key) : null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-index e7805d34..f8f33eff 100644
+index e7805d34..de15f915 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 @@ -0,0 +1 @@
-+// Modified for Elsewire on 2026-12-16.
-@@ -5817 +5818 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
++// Modified for Elsewire on 2026-12-17.
+@@ -5210,0 +5212 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
++        if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) return;
+@@ -5817 +5819 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                final File dirDest = new File(Environment.DIRECTORY_DOWNLOADS, "Telegram");
 +                final File dirDest = new File(Environment.DIRECTORY_DOWNLOADS, "Elsewire");
-@@ -5839 +5840 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5839 +5841 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                final File destDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Telegram");
 +                final File destDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Elsewire");
-@@ -6059 +6060 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6059 +6061 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Telegram");
 +                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Elsewire");
-@@ -6063 +6064 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6063 +6065 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Telegram");
 +                            destFile = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Elsewire");
-@@ -6073 +6074 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6073 +6075 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                            dir = new File(dir, "Telegram");
 +                            dir = new File(dir, "Elsewire");
-@@ -6218 +6219 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6218 +6220 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                    final File dirDest = new File(Environment.DIRECTORY_PICTURES, "Telegram");
 +                    final File dirDest = new File(Environment.DIRECTORY_PICTURES, "Elsewire");
-@@ -6240 +6241 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6240 +6242 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                    final File destDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Telegram");
 +                    final File destDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Elsewire");
-@@ -6371 +6372 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6371 +6373 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                File dirDest = new File(Environment.DIRECTORY_PICTURES, "Telegram");
 +                File dirDest = new File(Environment.DIRECTORY_PICTURES, "Elsewire");
-@@ -6379 +6380 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6379 +6381 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                File dirDest = new File(Environment.DIRECTORY_MOVIES, "Telegram");
 +                File dirDest = new File(Environment.DIRECTORY_MOVIES, "Elsewire");
-@@ -6387 +6388 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6387 +6389 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                File dirDest = new File(Environment.DIRECTORY_DOWNLOADS, "Telegram");
 +                File dirDest = new File(Environment.DIRECTORY_DOWNLOADS, "Elsewire");
-@@ -6395 +6396 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6395 +6397 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 -                File dirDest = new File(Environment.DIRECTORY_MUSIC, "Telegram");
 +                File dirDest = new File(Environment.DIRECTORY_MUSIC, "Elsewire");
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
@@ -685,11 +693,11 @@ index a96c7d9d..64619c79 100644
 +            return;
 +        }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index 64cc01d7..2e9a23a4 100644
+index 64cc01d7..1d9a784e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 @@ -0,0 +1 @@
-+// Modified for Elsewire on 2026-12-16.
++// Modified for Elsewire on 2026-12-17.
 @@ -571,0 +573,2 @@ public class ChatActivity extends BaseFragment implements
 +    private org.telegram.tgnet.elsewire.ElsewireRpc.DocumentRequest documentRequest;
 +    private int documentRequestCode;
@@ -698,7 +706,9 @@ index 64cc01d7..2e9a23a4 100644
 +                pickDocument(null);
 +                return;
 +            }
-@@ -21508,0 +21516,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -13651,0 +13659 @@ public class ChatActivity extends BaseFragment implements
++        if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) return true;
+@@ -21508,0 +21517,26 @@ public class ChatActivity extends BaseFragment implements
 +    private void pickDocument(MessageObject message) {
 +        if (getParentActivity() == null || documentRequest != null) return;
 +        Intent intent;
@@ -725,7 +735,7 @@ index 64cc01d7..2e9a23a4 100644
 +        }
 +    }
 +
-@@ -21628,0 +21662,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -21628,0 +21663,9 @@ public class ChatActivity extends BaseFragment implements
 +        if (documentRequest != null && requestCode == documentRequestCode) {
 +            org.telegram.tgnet.elsewire.ElsewireRpc.DocumentRequest request = documentRequest;
 +            documentRequest = null;
@@ -735,7 +745,7 @@ index 64cc01d7..2e9a23a4 100644
 +            }
 +            return;
 +        }
-@@ -43200,0 +43243,4 @@ public class ChatActivity extends BaseFragment implements
+@@ -43200,0 +43244,4 @@ public class ChatActivity extends BaseFragment implements
 +            if (org.telegram.messenger.elsewire.TelegramData.isAttachment(message.messageOwner)) {
 +                pickDocument(message);
 +                return;
@@ -1555,10 +1565,10 @@ index 7325c01c..4d228e1e 100644
 +            android:pathData="M 804 31 L 860 31 L 850.76 52 L 819.76 52 L 812.72 68 L 837.72 68 L 829.36 87 L 804.36 87 L 795.12 108 L 826.12 108 L 816 131 L 760 131 Z" />
 +    </group>
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index da8c1b75..b543d1a2 100644
+index da8c1b75..ffd8ffa2 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
-@@ -12177,0 +12178,127 @@
+@@ -12177,0 +12178,142 @@
 +
 +    <!-- Elsewire email authentication, added 2026-12-16. -->
 +    <string name="ElsewireCheckEmail">Check your email</string>
@@ -1686,6 +1696,83 @@ index da8c1b75..b543d1a2 100644
 +    <string name="ElsewireSecretPending">Pending</string>
 +    <string name="ElsewireSecretAccepted">Accepted by server</string>
 +    <string name="ElsewireEarlier">Show earlier messages</string>
++    <string name="ElsewireVoiceCall">Call</string>
++    <string name="ElsewireVoiceAdd">Add voice contact</string>
++    <string name="ElsewireVoiceRemove">Remove voice contact</string>
++    <string name="ElsewireVoiceWarning">If you both add each other, direct calls can reveal your local IP address to this device. This choice lasts until you leave the chat. Other calls use the encrypted relay.</string>
++    <string name="ElsewireVoiceIncoming">Incoming encrypted call</string>
++    <string name="ElsewireVoiceCalling">Calling…</string>
++    <string name="ElsewireVoiceAnswer">Answer</string>
++    <string name="ElsewireVoiceDecline">Decline</string>
++    <string name="ElsewireVoiceHangup">Hang up</string>
++    <string name="ElsewireVoiceMute">Mute</string>
++    <string name="ElsewireVoiceUnmute">Unmute</string>
++    <string name="ElsewireVoiceRelay">Encrypted · Relay</string>
++    <string name="ElsewireVoiceDirect">Encrypted · Direct</string>
++    <string name="ElsewireVoiceDenied">Allow microphone access to make or answer calls.</string>
++    <string name="ElsewireVoiceRetry">Voice unavailable · Retry</string>
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index b0057d60..81023f64 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-17.
+@@ -4362,0 +4364 @@ public class ChatActivityEnterView extends FrameLayout implements
++                if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) return false;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+index 358e4c44..e565b4d5 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-17.
+@@ -1325,0 +1327 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
++                if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) return false;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
+index cb6f2e2a..4253995f 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIPHelper.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-17.
+@@ -77,0 +79 @@ public class VoIPHelper {
++		if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) return;
+@@ -129,0 +132 @@ public class VoIPHelper {
++		if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) return;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
+index f6f15daf..77dc34ca 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/RtcLivePlayer.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-17.
+@@ -81,0 +83 @@ public class RtcLivePlayer extends LivePlayer implements AudioManager.OnAudioFoc
++        if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) return;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
+index 45c7182a..2b37a012 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryRecorder.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-17.
+@@ -3337,0 +3339,4 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
++                if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) {
++                    if (cancelled != null) cancelled.run();
++                    return;
++                }
+@@ -7252,0 +7258 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
++        if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) return false;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
+index 03c8b5fe..5ceaeddb 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/web/BotWebViewContainer.java
+@@ -0,0 +1 @@
++// Modified for Elsewire on 2026-12-17.
+@@ -4846,0 +4848,8 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
++                    if (!org.telegram.messenger.BuildVars.ALLOW_UPSTREAM_MICROPHONE) {
++                        for (String resource : request.getResources()) {
++                            if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
++                                request.deny();
++                                return;
++                            }
++                        }
++                    }
 diff --git a/TMessagesProj_AppStandalone/build.gradle b/TMessagesProj_AppStandalone/build.gradle
 index 1d54701d..88d3ce80 100644
 --- a/TMessagesProj_AppStandalone/build.gradle

@@ -75,6 +75,20 @@ public final class SecretChats {
         return current() && routes != null ? routes.remaining(self, System.currentTimeMillis()) : 0;
     }
 
+    public VoiceCall voice(long peer, boolean contact, VoiceCall.Listener listener) {
+        VoiceCall voice = new VoiceCall(this, listener);
+        client.worker.execute(() -> {
+            try {
+                Session session = client.session;
+                if (remainingMillis() == 0 || session.self() != self) throw new IllegalStateException();
+                voice.open(session.openVoice(peer, contact));
+            } catch (Exception failure) {
+                voice.fail();
+            }
+        });
+        return voice;
+    }
+
     public void call(Action action, Callback callback, Object... fields) {
         client.worker.execute(() -> {
             Session session = client.session;
