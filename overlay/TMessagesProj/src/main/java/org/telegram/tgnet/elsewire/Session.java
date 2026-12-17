@@ -18,6 +18,8 @@ final class Session {
     private String deviceKey = "";
     private JSONObject snapshot;
     private boolean restored;
+    volatile SecretRoutes routes;
+    volatile long login;
     private long securityCursor;
     private JSONArray recovery = new JSONArray();
 
@@ -42,6 +44,7 @@ final class Session {
                 if (data.has("recovery")) recovery = data.getJSONArray("recovery");
                 snapshot = invoke(command("view"));
                 requireSuccess(snapshot);
+                routes = routes(snapshot);
             }
             MediaFiles.clean(account, snapshot);
             restored = true;
@@ -100,6 +103,27 @@ final class Session {
         state = next;
         deviceKey = binding;
         snapshot = result;
+        routes = routes(result);
+    }
+
+    private static SecretRoutes routes(JSONObject view) {
+        JSONObject secret = view.optJSONObject("secret");
+        JSONObject me = view.optJSONObject("me");
+        if (secret == null || me == null || view.optLong("expires_at_ms") == 0) return null;
+        SecretRoutes routes = new SecretRoutes(me.optLong("id"), view.optLong("expires_at_ms"),
+                secret.optBoolean("enabled"));
+        JSONArray peers = secret.optJSONArray("peers");
+        if (peers != null) {
+            for (int i = 0; i < peers.length(); i++) routes.pin(peers.optLong(i));
+        }
+        JSONArray messages = view.optJSONArray("messages");
+        if (messages != null && (secret.optBoolean("enabled") || peers != null && peers.length() > 0)) {
+            for (int i = 0; i < messages.length(); i++) {
+                JSONObject row = messages.optJSONObject(i);
+                routes.message(row.optLong("sender"), row.optLong("recipient"));
+            }
+        }
+        return routes;
     }
 
     long securityCursor() {
@@ -145,6 +169,7 @@ final class Session {
             throw new Failure("invalid_state", 0);
         }
         save(origin, result, binding);
+        login++;
     }
 
     /** Identity equality means no durable change, including receipt bookkeeping. */
@@ -228,6 +253,7 @@ final class Session {
             if (revoke && snapshot != null) invoke(command("logout"));
         } finally {
             snapshot = null;
+            routes = null;
             MediaFiles.clean(account, null);
             state = "";
             deviceKey = "";

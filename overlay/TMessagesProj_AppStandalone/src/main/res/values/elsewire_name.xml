@@ -68,7 +68,7 @@
     <string name="ContactNotRegistered">%1$s is not on Elsewire yet, would you like to invite them to join?</string>
     <string name="BlockUserMessage">Do you want to block **%1$s** from messaging and calling you on Elsewire?</string>
     <string name="BlockUsersMessage">Do you want to block **%1$s** from messaging and calling you on Elsewire?</string>
-    <string name="EncryptionKeyDescription">Secret chats are unavailable in this build.</string>
+    <string name="EncryptionKeyDescription">Verify the device card through a trusted channel.</string>
     <string name="UsernameHelp">Others on your Elsewire server can find you by username.</string>
     <string name="EmojiSuggestionsInfo">**Elsewire** lets you find emoji by thousands of keywords, but there is always something missing. If you want to suggest a new emoji replacement, you can help us by visiting:</string>
     <string name="ImportStickersDoneInfo">Import more stickers to Elsewire and share them with your friends.</string>
@@ -83,7 +83,7 @@
     <string name="NotificationsServiceConnectionInfo">Keep a low impact background connection to Elsewire for reliable notifications.</string>
     <string name="PhoneNumberHelp">Sign in with email, a key file or a passkey.</string>
     <string name="ChangePhoneNumberOccupied">The number %1$s is already connected to an Elsewire account. Please delete that account before migrating to the new number.</string>
-    <string name="SecretWebPageInfo">Secret chats are unavailable in this build.</string>
+    <string name="SecretWebPageInfo">Secret Chats do not show link previews.</string>
     <string name="TelegramVersion">Elsewire for Android %1$s\nBy Zero HQ</string>
     <string name="UseProxySponsorInfo">This channel is shown by your proxy server. To remove this channel from your chat list, disable the proxy in Elsewire Settings.</string>
     <string name="UseProxyTelegramInfo2">This proxy may display a sponsored channel in your chat list. This doesn\'t reveal any of your Elsewire traffic.</string>
@@ -146,7 +146,7 @@
     <string name="AreYouSureLogoutGrams">Are you sure you want to log out?\n\nThis will cancel all your Secret Chats and **delete wallet backups holding %s**. Without their recovery phrases, you\'ll lose access to these funds.\n\nYou can use Elsewire on all your devices at once and use several accounts in the same app.</string>
     <string name="NoUsernameFound">There is no Elsewire account with this username.</string>
     <string name="NoPhoneFound">There is no Elsewire account with this phone number.</string>
-    <string name="SecretLinkPreviewAlert">Secret chats are unavailable in this build.</string>
+    <string name="SecretLinkPreviewAlert">Secret Chats do not show link previews.</string>
     <string name="AllowReadCall">Please allow Elsewire to receive calls so that we can automatically enter your code for you.</string>
     <string name="AllowReadCallAndLog">Please allow Elsewire to receive calls and read the call log so that we can automatically enter your code for you.</string>
     <string name="AllowReadCallLog">Please allow Elsewire to read the call log so that we can automatically enter your code for you.</string>

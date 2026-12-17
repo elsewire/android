@@ -131,7 +131,7 @@
     <string name="ContactsPermissionAlert">Mag **Elsewire** je contacten op dit apparaat bekijken?</string>
     <string name="TelegramFAQ">Veelgestelde vragen over de originele app</string>
     <string name="TelegramFeatures">Functies van de originele app</string>
-    <string name="SecretWebPageInfo">Geheime chats zijn niet beschikbaar in deze versie.</string>
+    <string name="SecretWebPageInfo">Geheime chats tonen geen linkvoorbeelden.</string>
     <string name="EnableAllStreamingInfo">Sommige video’s kunnen niet worden gestreamd.</string>
     <string name="AuthAnotherClientInfo1">Inloggen op een computer is niet mogelijk in deze versie.</string>
     <string name="AuthAnotherClientUrl">Inloggen met een QR-code is niet mogelijk in deze versie.</string>
@@ -155,8 +155,8 @@
     <string name="AccDescrGoBack">Terug</string>
     <string name="TelegramFaq">Veelgestelde vragen over de originele app</string>
     <string name="AuthAnotherClientInfo2">Inloggen op een computer is niet mogelijk in deze versie.</string>
-    <string name="SecretLinkPreviewAlert">Geheime chats zijn niet beschikbaar in deze versie.</string>
-    <string name="EncryptionKeyDescription">Geheime chats zijn niet beschikbaar in deze versie.</string>
+    <string name="SecretLinkPreviewAlert">Geheime chats tonen geen linkvoorbeelden.</string>
+    <string name="EncryptionKeyDescription">Controleer de apparaatkaart via een vertrouwd kanaal.</string>
     <string name="FpnvConsentText">Log in bij Elsewire met e-mail, sleutelbestand of passkey.</string>
     <string name="SearchInSettings">Zoeken</string>
     <string name="ElsewireAccountError">Dit account kan niet worden geopend.</string>

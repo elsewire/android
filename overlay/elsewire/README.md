@@ -1,6 +1,6 @@
 # Elsewire Android integration
 
-Elsewire 0.4.0 adapts [Telegram Android](https://github.com/TelegramMessenger/Telegram-Android/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7) for a single self-hosted instance. It uses a separate application ID, Elsewire artwork and instance-specific sign-in. The Android adapter maps profiles, direct messages, document transfers, groups and channels to [libelsewire](https://github.com/elsewire/libelsewire). Use synthetic accounts and test files on a private server.
+Elsewire 0.6.0 adapts [Telegram Android](https://github.com/TelegramMessenger/Telegram-Android/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7) for a single self-hosted instance. It uses a separate application ID, Elsewire artwork and instance-specific sign-in. The Android adapter maps profiles, direct messages, Secret Chats, document transfers, groups and channels to [libelsewire](https://github.com/elsewire/libelsewire). Use synthetic accounts and test files on a private server.
 
 ## Build the standalone app
 
@@ -29,6 +29,16 @@ In **Account security**, sign in again within five minutes before adding an auth
 Device trust starts at binding and takes 72 hours. A trusted device can request a credential reset if its session has more than 24 hours left. You can replace a password or account key, remove the authenticator or clear all passkeys. Finish in the same session after 24 hours and before the earlier of session expiry and 48 hours from the request. Another trusted device can cancel while the request is pending. Completing a reset signs out all devices and removes all device trust. There are no recovery codes or support overrides. Keep the initiating session open until the reset completes.
 
 The app checks for security events separately from messages on foreground entry and about every 30 seconds while active. Open **Account security** to refresh the server clock, eligibility, pending reset and recent activity. Offline and closed apps cannot display immediate notices.
+
+## Secret Chats
+
+Use **Chats → More options → Secret Chats → New Secret Chat** on both devices. Each device generates a public card for its current session. Select **Copy my public card**, exchange cards in person or through an independent authenticated channel and compare the entire card. Enter the exact username, paste the other card and choose **Verify device**. Check the account ID and card before selecting **Confirm and pair**. Both sides must do this. A card identifies one device. The app cannot replace it during the session.
+
+Open the paired entry from **Secret Chats** and check for **Secret Chat · End-to-end encrypted** before sending text. The limit is 4096 UTF-8 bytes. The app commits each queued message to the encrypted account snapshot before sending. If it stays **Pending**, select **Retry** on the same row, including after a restart. The app checks for new secret messages while a Secret Chat is open. It keeps these messages out of regular history and drafts.
+
+Tap **New direct chats** to switch between Cloud and Secret on this device. Cloud is the initial default. Existing cloud conversations still open their cloud history. When both histories exist for one account, use **Secret Chats** to open the encrypted one. Groups, channels and documents remain server-readable.
+
+Signing out, replacing the session or losing this device loses access. There is no key backup. The server sees routing metadata and can delay, drop or replay traffic. This preview requires trusted endpoints and a trusted way to exchange cards. It provides no forward secrecy, rollback protection or secure erasure. Use synthetic data.
 
 ## Groups and channels
 
